@@ -1,0 +1,478 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PeopleVision — AI Counting System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;500;600&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:       #080c08;
+            --bg2:      #0d120d;
+            --bg3:      #111811;
+            --green:    #22c55e;
+            --green-dim:#16a34a;
+            --green-glow: rgba(34,197,94,0.18);
+            --amber:    #f59e0b;
+            --amber-dim:#d97706;
+            --red:      #ef4444;
+            --white:    #f0f4f0;
+            --muted:    rgba(240,244,240,0.42);
+            --border:   rgba(34,197,94,0.18);
+            --border-strong: rgba(34,197,94,0.45);
+            --font-display: 'Bebas Neue', sans-serif;
+            --font-mono:    'IBM Plex Mono', monospace;
+            --font-body:    'Manrope', sans-serif;
+        }
+
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg);
+            color: var(--white);
+            overflow-x: hidden;
+            min-height: 100vh;
+            /* Scanline texture overlay */
+            background-image:
+                repeating-linear-gradient(
+                    0deg,
+                    transparent,
+                    transparent 2px,
+                    rgba(0,0,0,0.08) 2px,
+                    rgba(0,0,0,0.08) 4px
+                );
+        }
+
+        /* ── Noise grain overlay ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9999;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 200px 200px;
+        }
+
+        /* ══════════════ NAVBAR ══════════════════ */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(8,12,8,0.92);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 40px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Left: status blip + brand */
+        .nav-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .nav-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: var(--font-mono);
+            font-size: 0.62rem;
+            color: var(--green);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .status-dot {
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+            animation: blink 1.8s ease infinite;
+        }
+
+        @keyframes blink {
+            0%,100% { opacity:1; box-shadow: 0 0 0 0 rgba(34,197,94,0.5); }
+            50%      { opacity:0.4; box-shadow: 0 0 0 5px rgba(34,197,94,0); }
+        }
+
+        .nav-divider {
+            width: 1px; height: 28px;
+            background: var(--border);
+        }
+
+        .navbar-brand {
+            font-family: var(--font-display);
+            font-size: 1.55rem;
+            letter-spacing: 3px;
+            color: var(--white);
+            text-decoration: none;
+            line-height: 1;
+        }
+
+        .navbar-brand span { color: var(--green); }
+
+        /* Right: links */
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-links a {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            text-decoration: none;
+            padding: 7px 16px;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+
+        .nav-links a:hover {
+            color: var(--green);
+            border-color: var(--border-strong);
+            background: var(--green-glow);
+        }
+
+        .nav-links a.nav-cta {
+            background: var(--green);
+            color: var(--bg);
+            border-color: var(--green);
+            font-weight: 600;
+        }
+
+        .nav-links a.nav-cta:hover {
+            background: var(--green-dim);
+            border-color: var(--green-dim);
+            color: var(--bg);
+        }
+
+        /* Hamburger */
+        .nav-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 4px;
+        }
+        .nav-toggle span {
+            display: block;
+            width: 22px; height: 2px;
+            background: var(--green);
+            border-radius: 2px;
+            transition: all 0.3s;
+        }
+
+        /* Mobile nav */
+        @media (max-width: 720px) {
+            .navbar { padding: 0 20px; }
+            .nav-toggle { display: flex; }
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 64px; left: 0; right: 0;
+                background: rgba(8,12,8,0.98);
+                border-bottom: 1px solid var(--border);
+                flex-direction: column;
+                padding: 16px 20px;
+                gap: 8px;
+            }
+            .nav-links.open { display: flex; }
+            .nav-links a { width: 100%; padding: 10px 16px; }
+            .nav-status { display: none; }
+            .nav-divider { display: none; }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-left">
+        <div class="nav-status">
+            <span class="status-dot"></span>
+            LIVE
+        </div>
+        <div class="nav-divider"></div>
+        <a href="/" class="navbar-brand">PEOPLE<span>VISION</span></a>
+    </div>
+
+    <div class="nav-links" id="navLinks">
+        <a href="{% url 'UserLogin' %}">Login</a>
+        <a href="{% url 'AdminLogin' %}">Admin</a>
+        <a href="{% url 'UserRegisterForm' %}" class="nav-cta">Register</a>
+    </div>
+
+    <div class="nav-toggle" id="navToggle" onclick="toggleNav()">
+        <span></span><span></span><span></span>
+    </div>
+</nav>
+
+{% block contents %}{% endblock %}
+
+<!-- ══════════════ GLOBAL FOOTER ══════════════════════ -->
+<footer class="global-footer">
+    <div class="gf-inner">
+
+        <!-- Top row -->
+        <div class="gf-top">
+            <!-- Brand + tagline -->
+            <div class="gf-brand-col">
+                <div class="gf-brand">PEOPLE<span>VISION</span></div>
+                <p class="gf-tagline">Vision-based AI people counting system for indoor &amp; outdoor environments — powered by deep learning.</p>
+                <div class="gf-status-row">
+                    <span class="gf-dot"></span>
+                    <span class="gf-status-text">YOLOv8 Model — Online</span>
+                </div>
+            </div>
+
+            <!-- Quick links -->
+            <div class="gf-links-col">
+                <div class="gf-col-title">Quick Access</div>
+                <ul class="gf-link-list">
+                    <li><a href="{% url 'UserLogin' %}">→ User Login</a></li>
+                    <li><a href="{% url 'AdminLogin' %}">→ Admin Portal</a></li>
+                    <li><a href="{% url 'UserRegisterForm' %}">→ Register</a></li>
+                </ul>
+            </div>
+
+            <!-- Tech stack -->
+            <div class="gf-tech-col">
+                <div class="gf-col-title">Built With</div>
+                <div class="gf-tech-grid">
+                    <span class="gf-pill">YOLOv8</span>
+                    <span class="gf-pill">YOLOv4</span>
+                    <span class="gf-pill">YOLOv5</span>
+                    <span class="gf-pill">YOLOv3</span>
+                    <span class="gf-pill">DeepSORT</span>
+                    <span class="gf-pill">Django</span>
+                    <span class="gf-pill">OpenCV</span>
+                    <span class="gf-pill">Ultralytics</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Divider -->
+        <div class="gf-divider"></div>
+
+        <!-- Bottom copyright row -->
+        <div class="gf-bottom">
+            <span class="gf-copy">
+                &copy; <span id="gf-year"></span> PeopleVision &nbsp;·&nbsp; AI People Counting System &nbsp;·&nbsp; All Rights Reserved.
+            </span>
+            <span class="gf-ref">
+                Based on IEEE CVMI 2024 Research &nbsp;·&nbsp; YOLOv8 + DeepSORT
+            </span>
+        </div>
+
+    </div>
+</footer>
+
+<style>
+/* ══ Global Footer ══════════════════════════════════ */
+.global-footer {
+    background: rgba(0,0,0,0.55);
+    border-top: 1px solid rgba(34,197,94,0.18);
+    position: relative;
+    z-index: 2;
+}
+
+/* Top fade line accent */
+.global-footer::before {
+    content: '';
+    display: block;
+    height: 2px;
+    background: linear-gradient(90deg,
+        transparent 0%,
+        rgba(34,197,94,0.5) 30%,
+        rgba(245,158,11,0.4) 60%,
+        transparent 100%
+    );
+}
+
+.gf-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 52px 40px 28px;
+}
+
+/* ── Top row ── */
+.gf-top {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1.4fr;
+    gap: 48px;
+    margin-bottom: 44px;
+}
+
+@media (max-width: 860px) {
+    .gf-top { grid-template-columns: 1fr 1fr; }
+    .gf-brand-col { grid-column: 1 / -1; }
+}
+
+@media (max-width: 520px) {
+    .gf-top { grid-template-columns: 1fr; }
+    .gf-inner { padding: 40px 20px 24px; }
+}
+
+/* Brand */
+.gf-brand {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    letter-spacing: 4px;
+    color: var(--white);
+    margin-bottom: 14px;
+    line-height: 1;
+}
+.gf-brand span { color: var(--green); }
+
+.gf-tagline {
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.75;
+    max-width: 340px;
+    margin-bottom: 18px;
+}
+
+.gf-status-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.gf-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: blink 2s ease infinite;
+    flex-shrink: 0;
+}
+
+.gf-status-text {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--green);
+}
+
+/* Quick links column */
+.gf-col-title {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.gf-col-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(34,197,94,0.2);
+}
+
+.gf-link-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.gf-link-list li a {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.gf-link-list li a:hover { color: var(--green); }
+
+/* Tech pills */
+.gf-tech-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.gf-pill {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid rgba(34,197,94,0.18);
+    padding: 5px 10px;
+    border-radius: 2px;
+    transition: all 0.2s;
+}
+
+.gf-pill:hover {
+    color: var(--green);
+    border-color: rgba(34,197,94,0.45);
+    background: rgba(34,197,94,0.05);
+}
+
+/* ── Divider ── */
+.gf-divider {
+    height: 1px;
+    background: rgba(34,197,94,0.1);
+    margin-bottom: 24px;
+}
+
+/* ── Bottom row ── */
+.gf-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.gf-copy {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 1.5px;
+    color: rgba(240,244,240,0.3);
+}
+
+.gf-ref {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 1px;
+    color: rgba(245,158,11,0.45);
+}
+
+@media (max-width: 520px) {
+    .gf-bottom { flex-direction: column; align-items: flex-start; }
+}
+</style>
+
+<script>
+document.getElementById('gf-year').textContent = new Date().getFullYear();
+function toggleNav(){
+    document.getElementById('navLinks').classList.toggle('open');
+}
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

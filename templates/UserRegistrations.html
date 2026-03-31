@@ -1,0 +1,552 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+/* ── Register Page ───────────────────────────────────── */
+.register-page {
+    min-height: calc(100vh - 64px);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 48px 20px 60px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Grid background */
+.reg-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(rgba(34,197,94,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(34,197,94,0.05) 1px, transparent 1px);
+    background-size: 50px 50px;
+}
+
+/* Corner brackets */
+.reg-bg::before {
+    content: '';
+    position: fixed;
+    top: 80px; left: 20px;
+    width: 40px; height: 40px;
+    border-top: 1.5px solid rgba(34,197,94,0.4);
+    border-left: 1.5px solid rgba(34,197,94,0.4);
+}
+.reg-bg::after {
+    content: '';
+    position: fixed;
+    bottom: 20px; right: 20px;
+    width: 40px; height: 40px;
+    border-bottom: 1.5px solid rgba(34,197,94,0.4);
+    border-right: 1.5px solid rgba(34,197,94,0.4);
+}
+
+/* Scanlines */
+.register-page::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 3px,
+        rgba(0,0,0,0.05) 3px,
+        rgba(0,0,0,0.05) 6px
+    );
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* ── Main Card ───────────────────────────────────────── */
+.reg-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 820px;
+    background: rgba(8,12,8,0.94);
+    border: 1px solid rgba(34,197,94,0.2);
+    backdrop-filter: blur(12px);
+}
+
+/* ── Card Header ─────────────────────────────────────── */
+.reg-header {
+    padding: 32px 44px 28px;
+    border-bottom: 1px solid rgba(34,197,94,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    background: rgba(34,197,94,0.02);
+}
+
+.reg-header-left { flex: 1; }
+
+.reg-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 10px;
+}
+.reg-tag::before {
+    content: '';
+    display: block;
+    width: 18px; height: 1px;
+    background: var(--green);
+}
+
+.reg-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    letter-spacing: 3px;
+    color: var(--white);
+    line-height: 1;
+}
+
+.reg-title span { color: var(--green); }
+
+.reg-header-right {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: flex-end;
+}
+
+.sys-indicator {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+}
+
+.ind-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
+    animation: blink 2s ease infinite;
+}
+
+.ind-dot.amber { background: var(--amber); box-shadow: 0 0 6px var(--amber); animation: none; }
+
+@keyframes blink {
+    0%,100% { opacity:1; }
+    50%      { opacity:0.2; }
+}
+
+@media (max-width: 600px) {
+    .reg-header { padding: 24px 20px 20px; flex-direction: column; align-items: flex-start; }
+    .reg-header-right { align-items: flex-start; flex-direction: row; flex-wrap: wrap; }
+}
+
+/* ── Section labels inside form ──────────────────────── */
+.reg-body { padding: 36px 44px 44px; }
+
+@media (max-width: 600px) { .reg-body { padding: 24px 20px 32px; } }
+
+.sec-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+    margin-top: 32px;
+}
+
+.sec-divider:first-of-type { margin-top: 0; }
+
+.sec-divider-label {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--green);
+    white-space: nowrap;
+}
+
+.sec-divider-line {
+    flex: 1;
+    height: 1px;
+    background: rgba(34,197,94,0.15);
+}
+
+/* ── Form grid ───────────────────────────────────────── */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 28px;
+}
+
+.form-grid .full { grid-column: 1 / -1; }
+
+@media (max-width: 620px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .form-grid .full { grid-column: 1; }
+}
+
+/* ── Field ───────────────────────────────────────────── */
+.field-group { display: flex; flex-direction: column; }
+
+.field-label {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.field-label .req {
+    color: var(--amber);
+    font-size: 0.65rem;
+}
+
+.field-wrap { position: relative; }
+
+.field-wrap .f-icon {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.85rem;
+    opacity: 0.4;
+    pointer-events: none;
+    line-height: 1;
+}
+
+.f-input,
+.f-textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(34,197,94,0.18);
+    border-radius: 3px;
+    color: var(--white);
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    letter-spacing: 0.5px;
+    padding: 12px 13px 12px 38px;
+    outline: none;
+    transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.f-textarea {
+    padding: 12px 13px;
+    resize: vertical;
+    min-height: 90px;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+}
+
+.f-input::placeholder,
+.f-textarea::placeholder {
+    color: rgba(240,244,240,0.18);
+}
+
+.f-input:focus,
+.f-textarea:focus {
+    border-color: var(--green);
+    background: rgba(34,197,94,0.04);
+    box-shadow: 0 0 0 3px rgba(34,197,94,0.07);
+}
+
+/* Animated focus underline */
+.field-wrap::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    height: 2px; width: 0%;
+    background: var(--green);
+    border-radius: 0 0 3px 3px;
+    transition: width 0.3s ease;
+}
+
+.field-wrap:focus-within::after { width: 100%; }
+
+/* Password hint */
+.field-hint {
+    margin-top: 5px;
+    font-family: var(--font-mono);
+    font-size: 0.57rem;
+    letter-spacing: 1px;
+    color: rgba(245,158,11,0.55);
+}
+
+/* ── Messages ────────────────────────────────────────── */
+.msg-block {
+    margin-bottom: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.msg-item {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    padding: 10px 14px;
+    border-left: 3px solid var(--red);
+    background: rgba(239,68,68,0.07);
+    color: #fca5a5;
+    border-radius: 0 3px 3px 0;
+}
+
+.msg-item.success {
+    border-left-color: var(--green);
+    background: rgba(34,197,94,0.07);
+    color: #86efac;
+}
+
+/* ── Submit row ──────────────────────────────────────── */
+.submit-row {
+    margin-top: 36px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.submit-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--green);
+    color: var(--bg);
+    border: 2px solid var(--green);
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 14px 36px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.submit-btn:hover {
+    background: transparent;
+    color: var(--green);
+    box-shadow: 0 0 24px rgba(34,197,94,0.18);
+}
+
+.submit-btn .btn-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: blink 1.4s infinite;
+    flex-shrink: 0;
+}
+
+.login-ref {
+    font-family: var(--font-mono);
+    font-size: 0.63rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.login-ref a {
+    color: var(--green);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(34,197,94,0.3);
+    padding-bottom: 1px;
+    transition: border-color 0.2s;
+}
+
+.login-ref a:hover { border-color: var(--green); }
+
+/* ── Footer note ─────────────────────────────────────── */
+.reg-footer-note {
+    padding: 18px 44px;
+    border-top: 1px solid rgba(34,197,94,0.12);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(34,197,94,0.015);
+}
+
+.reg-footer-note span {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+}
+
+.reg-footer-note span b { color: var(--amber); }
+
+@media (max-width: 600px) { .reg-footer-note { padding: 16px 20px; } }
+</style>
+{% endblock %}
+
+{% block contents %}
+<div class="register-page">
+    <div class="reg-bg"></div>
+
+    <div class="reg-card">
+
+        <!-- ── Header ── -->
+        <div class="reg-header">
+            <div class="reg-header-left">
+                <div class="reg-tag">New User Registration</div>
+                <h1 class="reg-title">CREATE <span>ACCOUNT</span></h1>
+            </div>
+            <div class="reg-header-right">
+                <div class="sys-indicator">
+                    <span class="ind-dot"></span> System Online
+                </div>
+                <div class="sys-indicator">
+                    <span class="ind-dot amber"></span> Pending Admin Approval
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Body / Form ── -->
+        <div class="reg-body">
+
+            <!-- Messages -->
+            {% if messages %}
+            <div class="msg-block">
+                {% for message in messages %}
+                <div class="msg-item {% if 'success' in message.tags %}success{% endif %}">
+                    {% if 'success' in message.tags %}✔{% else %}⚠{% endif %} {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="POST" action="{% url 'UserRegisterActions' %}" autocomplete="off">
+                {% csrf_token %}
+
+                <!-- Section: Identity -->
+                <div class="sec-divider">
+                    <span class="sec-divider-label">01 / Identity</span>
+                    <div class="sec-divider-line"></div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="field-group">
+                        <label class="field-label" for="name">Full Name <span class="req">*</span></label>
+                        <div class="field-wrap">
+                            <span class="f-icon">👤</span>
+                            <input class="f-input" type="text" id="name" name="name"
+                                placeholder="Your full name" required>
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="loginid">Login ID <span class="req">*</span></label>
+                        <div class="field-wrap">
+                            <span class="f-icon">🪪</span>
+                            <input class="f-input" type="text" id="loginid" name="loginid"
+                                placeholder="Unique username" required autocomplete="off">
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="password">Password <span class="req">*</span></label>
+                        <div class="field-wrap">
+                            <span class="f-icon">🔒</span>
+                            <input class="f-input" type="password" id="password" name="password"
+                                placeholder="Min 8 chars" required>
+                        </div>
+                        <div class="field-hint">// 1 uppercase · 1 number · 1 special character</div>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="email">Email <span class="req">*</span></label>
+                        <div class="field-wrap">
+                            <span class="f-icon">✉</span>
+                            <input class="f-input" type="email" id="email" name="email"
+                                placeholder="example@gmail.com" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section: Contact -->
+                <div class="sec-divider">
+                    <span class="sec-divider-label">02 / Contact</span>
+                    <div class="sec-divider-line"></div>
+                </div>
+
+                <div class="form-grid">
+                    <div class="field-group">
+                        <label class="field-label" for="mobile">Mobile Number <span class="req">*</span></label>
+                        <div class="field-wrap">
+                            <span class="f-icon">📱</span>
+                            <input class="f-input" type="text" id="mobile" name="mobile"
+                                placeholder="10-digit Indian number" required maxlength="10">
+                        </div>
+                        <div class="field-hint">// Starts with 6–9, exactly 10 digits</div>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="locality">Locality <span class="req">*</span></label>
+                        <div class="field-wrap">
+                            <span class="f-icon">📍</span>
+                            <input class="f-input" type="text" id="locality" name="locality"
+                                placeholder="Area / locality" required>
+                        </div>
+                    </div>
+
+                    <div class="field-group full">
+                        <label class="field-label" for="address">Full Address <span class="req">*</span></label>
+                        <div class="field-wrap">
+                            <textarea class="f-textarea" id="address" name="address"
+                                placeholder="House no, street, area..." required></textarea>
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="city">City <span class="req">*</span></label>
+                        <div class="field-wrap">
+                            <span class="f-icon">🏙</span>
+                            <input class="f-input" type="text" id="city" name="city"
+                                placeholder="City name" required>
+                        </div>
+                    </div>
+
+                    <div class="field-group">
+                        <label class="field-label" for="state">State <span class="req">*</span></label>
+                        <div class="field-wrap">
+                            <span class="f-icon">🗺</span>
+                            <input class="f-input" type="text" id="state" name="state"
+                                placeholder="State name" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit -->
+                <div class="submit-row">
+                    <button type="submit" class="submit-btn">
+                        <span class="btn-dot"></span>
+                        Register Account
+                    </button>
+                    <span class="login-ref">Already registered? <a href="{% url 'UserLogin' %}">Login here</a></span>
+                </div>
+
+            </form>
+        </div>
+
+        <!-- ── Footer note ── -->
+        <div class="reg-footer-note">
+            <span>ℹ &nbsp; Account requires <b>admin activation</b> before login access is granted.</span>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

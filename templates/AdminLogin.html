@@ -1,0 +1,527 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+/* ── Admin Login Page ────────────────────────────────── */
+.admin-login-page {
+    min-height: calc(100vh - 64px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* ── SVG grid background ─────────────────────────────── */
+.al-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+        linear-gradient(rgba(245,158,11,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(245,158,11,0.04) 1px, transparent 1px);
+    background-size: 50px 50px;
+}
+
+/* Amber radial glow */
+.al-bg::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 700px; height: 500px;
+    background: radial-gradient(ellipse, rgba(245,158,11,0.07) 0%, transparent 70%);
+    pointer-events: none;
+}
+
+/* Corner brackets — amber for admin */
+.al-bg::before {
+    content: '';
+    position: absolute;
+    top: 84px; right: 24px;
+    width: 44px; height: 44px;
+    border-top: 1.5px solid rgba(245,158,11,0.35);
+    border-right: 1.5px solid rgba(245,158,11,0.35);
+}
+
+/* Scanlines */
+.admin-login-page::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 3px,
+        rgba(0,0,0,0.05) 3px,
+        rgba(0,0,0,0.05) 6px
+    );
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* ── Card layout: two columns ────────────────────────── */
+.al-card {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 900px;
+    background: rgba(8,12,8,0.94);
+    border: 1px solid rgba(245,158,11,0.18);
+    backdrop-filter: blur(14px);
+    display: grid;
+    grid-template-columns: 1fr 400px;
+}
+
+@media (max-width: 700px) {
+    .al-card {
+        grid-template-columns: 1fr;
+        max-width: 440px;
+    }
+    .al-left { border-right: none; border-bottom: 1px solid rgba(245,158,11,0.12); }
+    .al-left-status { display: none; }
+    .al-left-desc   { display: none; }
+    .al-left::before { font-size: 8rem; }
+}
+
+/* ── Left panel ──────────────────────────────────────── */
+.al-left {
+    padding: 52px 44px;
+    border-right: 1px solid rgba(245,158,11,0.12);
+    background: rgba(245,158,11,0.015);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Ghost watermark */
+.al-left::before {
+    content: 'ADM';
+    position: absolute;
+    font-family: var(--font-display);
+    font-size: 12rem;
+    color: rgba(245,158,11,0.04);
+    bottom: -20px;
+    left: -10px;
+    line-height: 1;
+    letter-spacing: 4px;
+    pointer-events: none;
+}
+
+.al-left-top { position: relative; z-index: 1; }
+
+.al-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 24px;
+}
+
+.al-tag::before {
+    content: '';
+    display: block;
+    width: 20px; height: 1px;
+    background: var(--amber);
+}
+
+.al-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 4vw, 3rem);
+    letter-spacing: 3px;
+    line-height: 1.0;
+    color: var(--white);
+    margin-bottom: 20px;
+}
+
+.al-title span { color: var(--amber); }
+
+.al-left-desc {
+    font-size: 0.95rem;
+    color: var(--muted);
+    line-height: 1.75;
+    max-width: 300px;
+}
+
+/* Status list */
+.al-left-status {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    position: relative;
+    z-index: 1;
+}
+
+.al-status-row {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--font-mono);
+    font-size: 0.63rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.as-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.as-dot.amber { background: var(--amber); box-shadow: 0 0 6px var(--amber); animation: amblink 2s ease infinite; }
+.as-dot.green { background: var(--green); box-shadow: 0 0 6px var(--green); animation: amblink 2.5s ease infinite; }
+.as-dot.muted { background: rgba(255,255,255,0.15); }
+
+@keyframes amblink {
+    0%,100% { opacity:1; }
+    50%      { opacity:0.2; }
+}
+
+/* ── Right panel — form ──────────────────────────────── */
+.al-right {
+    padding: 52px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.al-form-heading {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    letter-spacing: 3px;
+    color: var(--white);
+    margin-bottom: 5px;
+}
+
+.al-form-sub {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 34px;
+}
+
+/* Messages */
+.al-msg-list {
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.al-msg-item {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    padding: 10px 14px;
+    border-left: 3px solid var(--red);
+    background: rgba(239,68,68,0.07);
+    color: #fca5a5;
+    border-radius: 0 3px 3px 0;
+}
+
+.al-msg-item.success {
+    border-left-color: var(--green);
+    background: rgba(34,197,94,0.07);
+    color: #86efac;
+}
+
+/* Field groups */
+.al-field {
+    margin-bottom: 22px;
+}
+
+.al-label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 8px;
+}
+
+.al-input-wrap {
+    position: relative;
+}
+
+.al-input-wrap .al-icon {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 0.88rem;
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.al-input {
+    width: 100%;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(245,158,11,0.18);
+    border-radius: 3px;
+    color: var(--white);
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    letter-spacing: 0.5px;
+    padding: 13px 13px 13px 38px;
+    outline: none;
+    transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.al-input::placeholder {
+    color: rgba(240,244,240,0.18);
+}
+
+.al-input:focus {
+    border-color: var(--amber);
+    background: rgba(245,158,11,0.04);
+    box-shadow: 0 0 0 3px rgba(245,158,11,0.07);
+}
+
+/* Animated bottom line on focus */
+.al-input-wrap::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0%; height: 2px;
+    background: var(--amber);
+    transition: width 0.3s ease;
+    border-radius: 0 0 3px 3px;
+}
+
+.al-input-wrap:focus-within::after { width: 100%; }
+
+/* Button row */
+.al-btn-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+/* Submit */
+.al-submit {
+    flex: 1;
+    padding: 14px 20px;
+    background: var(--amber);
+    color: var(--bg);
+    border: 2px solid var(--amber);
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.al-submit:hover {
+    background: transparent;
+    color: var(--amber);
+    box-shadow: 0 0 22px rgba(245,158,11,0.2);
+}
+
+.al-submit .btn-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: amblink 1.4s infinite;
+    flex-shrink: 0;
+}
+
+/* Reset */
+.al-reset {
+    padding: 14px 18px;
+    background: transparent;
+    color: rgba(239,68,68,0.6);
+    border: 2px solid rgba(239,68,68,0.25);
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.al-reset:hover {
+    color: var(--red);
+    border-color: rgba(239,68,68,0.5);
+    background: rgba(239,68,68,0.06);
+}
+
+/* Divider */
+.al-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 22px 0;
+}
+
+.al-divider::before,
+.al-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(245,158,11,0.12);
+}
+
+.al-divider span {
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+}
+
+/* User portal link */
+.al-user-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    border: 1px solid var(--border);
+    padding: 10px 16px;
+    border-radius: 3px;
+    transition: all 0.25s;
+}
+
+.al-user-link:hover {
+    border-color: rgba(34,197,94,0.4);
+    color: var(--green);
+    background: rgba(34,197,94,0.05);
+    text-decoration: none;
+}
+</style>
+{% endblock %}
+
+{% block contents %}
+<div class="admin-login-page">
+    <div class="al-bg"></div>
+
+    <div class="al-card">
+
+        <!-- ── Left panel ── -->
+        <div class="al-left">
+            <div class="al-left-top">
+                <div class="al-tag">Admin Access Portal</div>
+                <h2 class="al-title">ADMIN<br><span>CONTROL</span><br>PANEL</h2>
+                <p class="al-left-desc">
+                    Restricted access. Admin credentials required to manage users, view system status, and control the PeopleVision platform.
+                </p>
+            </div>
+
+            <div class="al-left-status">
+                <div class="al-status-row">
+                    <span class="as-dot green"></span>
+                    YOLOv8 Model — Online
+                </div>
+                <div class="al-status-row">
+                    <span class="as-dot amber"></span>
+                    Admin Panel — Locked
+                </div>
+                <div class="al-status-row">
+                    <span class="as-dot amber"></span>
+                    Awaiting Authentication
+                </div>
+                <div class="al-status-row">
+                    <span class="as-dot muted"></span>
+                    User Management — Standby
+                </div>
+            </div>
+        </div>
+
+        <!-- ── Right panel — form ── -->
+        <div class="al-right">
+            <div class="al-form-heading">ADMIN LOGIN</div>
+            <div class="al-form-sub">// Restricted — authorised personnel only</div>
+
+            <!-- Django messages -->
+            {% if messages %}
+            <div class="al-msg-list">
+                {% for message in messages %}
+                <div class="al-msg-item {% if 'success' in message.tags %}success{% endif %}">
+                    {% if 'success' in message.tags %}✔{% else %}⚠{% endif %} {{ message }}
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form action="{% url 'AdminLogin' %}" method="POST" autocomplete="off">
+                {% csrf_token %}
+
+                <div class="al-field">
+                    <label class="al-label" for="al_loginid">Admin Login ID</label>
+                    <div class="al-input-wrap">
+                        <span class="al-icon">⚙</span>
+                        <input
+                            class="al-input"
+                            type="text"
+                            id="al_loginid"
+                            name="login_id"
+                            placeholder="Enter admin login ID"
+                            required
+                            autocomplete="off"
+                        >
+                    </div>
+                </div>
+
+                <div class="al-field">
+                    <label class="al-label" for="al_password">Password</label>
+                    <div class="al-input-wrap">
+                        <span class="al-icon">🔒</span>
+                        <input
+                            class="al-input"
+                            type="password"
+                            id="al_password"
+                            name="password"
+                            placeholder="Enter admin password"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <div class="al-btn-row">
+                    <button type="submit" class="al-submit">
+                        <span class="btn-dot"></span>
+                        Authenticate
+                    </button>
+                    <button type="reset" class="al-reset">↺ Reset</button>
+                </div>
+
+            </form>
+
+            <div class="al-divider"><span>or</span></div>
+
+            <a href="{% url 'UserLogin' %}" class="al-user-link">
+                👤 Switch to User Portal →
+            </a>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

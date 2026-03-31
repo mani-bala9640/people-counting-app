@@ -1,0 +1,616 @@
+{% extends 'users/userbase.html' %}
+{% load static %}
+
+{% block nav_live %}nav-active{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── Page layout ─────────────────────────────────────── */
+.live-page {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 24px;
+    align-items: start;
+    animation: fadeUp 0.5s ease both;
+}
+
+@media (max-width: 1000px) { .live-page { grid-template-columns: 1fr; } }
+
+@keyframes fadeUp {
+    from { opacity:0; transform:translateY(16px); }
+    to   { opacity:1; transform:translateY(0); }
+}
+
+/* ── Page header ─────────────────────────────────────── */
+.live-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+
+.lh-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--red);
+    margin-bottom: 6px;
+}
+
+.lh-tag::before {
+    content: '';
+    display: block;
+    width: 16px; height: 1px;
+    background: var(--red);
+}
+
+.lh-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    letter-spacing: 3px;
+    color: var(--white);
+    line-height: 1;
+}
+.lh-title span { color: var(--red); }
+
+/* REC badge */
+.rec-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--red);
+    border: 1px solid rgba(239,68,68,0.35);
+    padding: 8px 16px;
+    border-radius: 3px;
+    background: rgba(239,68,68,0.06);
+}
+
+.rec-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 8px var(--red);
+    animation: recPulse 1.2s ease infinite;
+    flex-shrink: 0;
+}
+
+@keyframes recPulse {
+    0%,100% { opacity:1; transform:scale(1); box-shadow: 0 0 0 0 rgba(239,68,68,0.5); }
+    50%      { opacity:0.6; transform:scale(0.85); box-shadow: 0 0 0 6px rgba(239,68,68,0); }
+}
+
+/* ── Video feed card ─────────────────────────────────── */
+.feed-card {
+    background: rgba(0,0,0,0.5);
+    border: 1px solid rgba(239,68,68,0.25);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+}
+
+/* Top bar of feed card */
+.feed-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    border-bottom: 1px solid rgba(239,68,68,0.15);
+    background: rgba(239,68,68,0.03);
+}
+
+.feed-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.feed-cam-icon { font-size: 1rem; }
+
+.feed-live-indicator {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    color: var(--red);
+    text-transform: uppercase;
+}
+
+/* Corner brackets on feed */
+.feed-body {
+    position: relative;
+    line-height: 0;
+}
+
+.feed-body::before,
+.feed-body::after {
+    content: '';
+    position: absolute;
+    width: 20px; height: 20px;
+    border-color: var(--green);
+    border-style: solid;
+    z-index: 2;
+    pointer-events: none;
+}
+
+.feed-body::before {
+    top: 12px; left: 12px;
+    border-width: 2px 0 0 2px;
+}
+
+.feed-body::after {
+    bottom: 12px; right: 12px;
+    border-width: 0 2px 2px 0;
+}
+
+/* The actual stream image */
+.stream-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: contain;
+}
+
+/* Scanline removed — real video colours */
+.feed-body .scan-overlay { display: none; }
+
+/* Sweep line animation */
+.feed-body .sweep-line {
+    position: absolute;
+    left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(34,197,94,0.4), transparent);
+    animation: sweep 3s linear infinite;
+    z-index: 2;
+    pointer-events: none;
+}
+
+@keyframes sweep {
+    0%   { top: 0%; opacity:0; }
+    5%   { opacity:1; }
+    95%  { opacity:1; }
+    100% { top: 100%; opacity:0; }
+}
+
+/* Feed bottom info bar */
+.feed-bottombar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 18px;
+    border-top: 1px solid rgba(239,68,68,0.12);
+    background: rgba(0,0,0,0.4);
+}
+
+.feed-info-text {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+}
+
+.feed-model-tag {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--green);
+    border: 1px solid rgba(34,197,94,0.25);
+    padding: 3px 8px;
+    border-radius: 2px;
+}
+
+/* ── Right sidebar ───────────────────────────────────── */
+.live-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* ── Count cards ─────────────────────────────────────── */
+.count-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.count-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+    overflow: hidden;
+}
+
+.count-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+}
+
+.count-card.cc-in::before   { background: var(--green); }
+.count-card.cc-out::before  { background: var(--red); }
+.count-card.cc-now::before  { background: var(--amber); }
+
+.count-icon { font-size: 1.5rem; flex-shrink: 0; }
+
+.count-info { flex: 1; }
+
+.count-label {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 4px;
+}
+
+.count-val {
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    letter-spacing: 2px;
+    line-height: 1;
+}
+
+.count-card.cc-in  .count-val { color: var(--green); }
+.count-card.cc-out .count-val { color: var(--red); }
+.count-card.cc-now .count-val { color: var(--amber); }
+
+/* ── Panel shared ────────────────────────────────────── */
+.panel {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 18px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(34,197,94,0.02);
+}
+
+.panel-title {
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    letter-spacing: 2px;
+    color: var(--white);
+}
+
+.panel-body { padding: 18px; }
+
+/* Info rows */
+.info-list { display: flex; flex-direction: column; gap: 0; }
+
+.info-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(34,197,94,0.07);
+}
+
+.info-row:last-child { border-bottom: none; }
+
+.info-key {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.info-val {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 1px;
+    padding: 3px 9px;
+    border-radius: 2px;
+    text-transform: uppercase;
+}
+
+.iv-g { color: var(--green); background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.2); }
+.iv-a { color: var(--amber); background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.2); }
+.iv-r { color: var(--red);   background: rgba(239,68,68,0.08);  border: 1px solid rgba(239,68,68,0.2); }
+
+/* ── Instructions ────────────────────────────────────── */
+.instruction-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.instruction-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+}
+
+.instr-num {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    letter-spacing: 1px;
+    color: rgba(34,197,94,0.35);
+    flex-shrink: 0;
+    line-height: 1.3;
+    width: 22px;
+}
+
+.instr-text {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+}
+
+/* ── Sidebar Buttons ────────────────────────────────── */
+.btn-search {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #000;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    border: none;
+    padding: 0 14px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    box-shadow: 0 2px 10px rgba(245,158,11,0.3);
+    flex-shrink: 0;
+}
+
+.btn-search:hover {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    box-shadow: 0 4px 18px rgba(245,158,11,0.5);
+    transform: translateY(-1px);
+}
+
+.btn-clear {
+    background: transparent;
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 1px;
+    border: 1px solid var(--border);
+    padding: 0 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    flex-shrink: 0;
+}
+
+.btn-clear:hover {
+    color: var(--white);
+    border-color: rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.05);
+}
+
+/* ── Stop note ───────────────────────────────────────── */
+.stop-note {
+    background: rgba(245,158,11,0.04);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-left: 3px solid var(--amber);
+    padding: 14px 16px;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    color: rgba(245,158,11,0.8);
+    line-height: 1.65;
+}
+
+.stop-note strong {
+    color: var(--amber);
+    display: block;
+    margin-bottom: 4px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+</style>
+{% endblock %}
+
+{% block contents %}
+
+<!-- Header -->
+<div class="live-header">
+    <div class="lh-left">
+        <div class="lh-tag">Real-Time Surveillance</div>
+        <h1 class="lh-title">LIVE <span>DETECTION</span></h1>
+    </div>
+    <div class="rec-badge">
+        <span class="rec-dot"></span>
+        Recording Session
+    </div>
+</div>
+
+<!-- Main layout -->
+<div class="live-page">
+
+    <!-- LEFT: video feed -->
+    <div>
+        <div class="feed-card">
+
+            <!-- Feed top bar -->
+            <div class="feed-topbar">
+                <div class="feed-topbar-left">
+                    <span class="feed-cam-icon">📷</span>
+                    Camera 01 — Primary Feed
+                </div>
+                <div class="feed-live-indicator">
+                    <span class="rec-dot"></span> Live · YOLOv8
+                </div>
+            </div>
+
+            <!-- Video stream -->
+            <div class="feed-body">
+                <div class="scan-overlay"></div>
+                <div class="sweep-line"></div>
+                <img
+                    src="{% url 'video_stream' %}"
+                    alt="Live Detection Feed"
+                    class="stream-img"
+                >
+            </div>
+
+            <!-- Feed bottom bar -->
+            <div class="feed-bottombar">
+                <span class="feed-info-text">// IN/OUT counts overlaid on stream · Boundary line visible in frame</span>
+                <span class="feed-model-tag">YOLOv8 + DeepSORT</span>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- RIGHT: sidebar -->
+    <div class="live-sidebar">
+
+        <!-- Live count cards -->
+        <div class="count-cards">
+            <div class="count-card cc-now">
+                <span class="count-icon">👥</span>
+                <div class="count-info">
+                    <div class="count-label">Total Unique People</div>
+                    <div class="count-val">—</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Sessions Panel -->
+        <div class="panel" id="recent-sessions-panel">
+            <div class="panel-header">
+                <div class="panel-title">RECENT SESSIONS</div>
+            </div>
+            <div class="panel-body" style="padding: 12px;">
+                <div style="display:flex; gap:8px; margin-bottom: 12px;">
+                    <input type="date" id="sidebar-date" style="flex:1; padding:6px; border-radius:4px; border:1px solid var(--border); background:rgba(255,255,255,0.05); color:var(--white); color-scheme: dark; font-family:var(--font-mono); font-size: 0.7rem;">
+                    <button onclick="fetchSessions()" class="btn-search">🔍</button>
+                    <button onclick="document.getElementById('sidebar-date').value='';fetchSessions()" class="btn-clear">✕</button>
+                </div>
+                <div id="sidebar-sessions-list" style="display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto;">
+                    <div style="text-align:center; color:var(--muted); font-size:0.7rem; padding: 20px 0;">Loading...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Detection info -->
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">DETECTION INFO</div>
+            </div>
+            <div class="panel-body">
+                <div class="info-list">
+                    <div class="info-row">
+                        <span class="info-key">🧠 Model</span>
+                        <span class="info-val iv-g">YOLOv8n</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-key">🔁 Tracker</span>
+                        <span class="info-val iv-g">DeepSORT</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-key">📏 Boundary</span>
+                        <span class="info-val iv-a">None (Unique ID Tracking)</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-key">🎯 Confidence</span>
+                        <span class="info-val iv-g">&gt; 0.40</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-key">📐 Min Box</span>
+                        <span class="info-val iv-a">40 × 40 px</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-key">💾 Auto Save</span>
+                        <span class="info-val iv-g">Every 2 Mins</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-key">🎬 Format</span>
+                        <span class="info-val iv-a">MP4 · 20 FPS</span>
+                    </div>
+                    <div class="info-row">
+                        <span class="info-key">📡 Source</span>
+                        <span class="info-val iv-r">Webcam (0)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stop note -->
+        <div class="stop-note">
+            <strong>⚠ Session Recording</strong>
+            Closing or navigating away will stop the camera and auto-save the remaining session to your history.
+        </div>
+
+    </div>
+</div>
+
+<script>
+function fetchSessions() {
+    const dateVal = document.getElementById('sidebar-date').value;
+    fetch(`/api/sessions/?date=${dateVal}`)
+        .then(res => res.json())
+        .then(data => {
+            const listDiv = document.getElementById('sidebar-sessions-list');
+            listDiv.innerHTML = '';
+            if (data.sessions.length === 0) {
+                listDiv.innerHTML = '<div style="text-align:center; color:var(--muted); font-size:0.7rem; padding: 20px 0;">No sessions found.</div>';
+                return;
+            }
+            data.sessions.forEach(s => {
+                listDiv.innerHTML += `
+                    <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--border); padding: 8px 10px; border-radius: 3px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-family: var(--font-mono); font-size: 0.6rem; color: var(--muted); margin-bottom: 4px;">${s.start_time}</div>
+                            <div style="font-family: var(--font-display); font-size: 1rem; color: var(--amber);">
+                                👥 ${s.inside} <span style="font-family: var(--font-mono); font-size: 0.55rem; color: var(--muted); text-transform: uppercase;">Total</span>
+                            </div>
+                        </div>
+                        <a href="${s.video}" target="_blank" style="background: rgba(245,158,11,0.15); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); padding: 4px 8px; border-radius: 3px; font-size: 0.6rem; text-decoration: none; font-family: var(--font-mono); text-transform: uppercase;">Play</a>
+                    </div>
+                `;
+            });
+        })
+        .catch(err => console.error("Error fetching sessions:", err));
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    fetchSessions();
+    setInterval(() => {
+        fetchSessions();
+    }, 10000);
+});
+</script>
+
+{% endblock %}

@@ -1,0 +1,439 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PeopleVision — Admin Panel</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;500;600&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg:            #080c08;
+            --bg2:           #0d120d;
+            --bg3:           #111811;
+            --green:         #22c55e;
+            --green-dim:     #16a34a;
+            --green-glow:    rgba(34,197,94,0.15);
+            --amber:         #f59e0b;
+            --red:           #ef4444;
+            --white:         #f0f4f0;
+            --muted:         rgba(240,244,240,0.4);
+            --border:        rgba(34,197,94,0.15);
+            --border-strong: rgba(34,197,94,0.4);
+            --sidebar-w:     240px;
+            --topbar-h:      60px;
+            --font-display:  'Bebas Neue', sans-serif;
+            --font-mono:     'IBM Plex Mono', monospace;
+            --font-body:     'Manrope', sans-serif;
+        }
+
+        *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg);
+            color: var(--white);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: repeating-linear-gradient(
+                0deg, transparent, transparent 2px,
+                rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px
+            );
+        }
+
+        /* Noise grain */
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            pointer-events: none; z-index: 9999; opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 200px 200px;
+        }
+
+        /* ══════════ LAYOUT SHELL ══════════════════════ */
+        .admin-shell {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* ══════════ SIDEBAR ═══════════════════════════ */
+        .admin-sidebar {
+            width: var(--sidebar-w);
+            min-height: 100vh;
+            background: rgba(0,0,0,0.5);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0; left: 0; bottom: 0;
+            z-index: 200;
+            transition: transform 0.3s ease;
+        }
+
+        /* Sidebar brand */
+        .sb-brand {
+            padding: 0 24px;
+            height: var(--topbar-h);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .sb-brand-text {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            letter-spacing: 3px;
+            color: var(--white);
+            line-height: 1;
+        }
+        .sb-brand-text span { color: var(--green); }
+
+        .sb-blip {
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 6px var(--green);
+            animation: blip 2s ease infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes blip {
+            0%,100% { opacity:1; }
+            50%      { opacity:0.2; }
+        }
+
+        /* Sidebar label */
+        .sb-section-label {
+            font-family: var(--font-mono);
+            font-size: 0.55rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: rgba(34,197,94,0.45);
+            padding: 24px 24px 8px;
+        }
+
+        /* Nav items */
+        .sb-nav { flex: 1; padding: 8px 0; overflow-y: auto; }
+
+        .sb-nav a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 24px;
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            text-decoration: none;
+            border-left: 3px solid transparent;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .sb-nav a:hover {
+            color: var(--green);
+            border-left-color: var(--green);
+            background: var(--green-glow);
+        }
+
+        .sb-nav a.active {
+            color: var(--green);
+            border-left-color: var(--green);
+            background: rgba(34,197,94,0.07);
+        }
+
+        .sb-nav a .nav-icon { font-size: 1rem; flex-shrink: 0; }
+
+        /* Sidebar divider */
+        .sb-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 8px 24px;
+        }
+
+        /* Sidebar bottom: logout */
+        .sb-bottom {
+            padding: 16px;
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .sb-logout {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: rgba(239,68,68,0.65);
+            text-decoration: none;
+            border: 1px solid rgba(239,68,68,0.2);
+            border-radius: 3px;
+            transition: all 0.25s;
+            width: 100%;
+        }
+
+        .sb-logout:hover {
+            background: rgba(239,68,68,0.07);
+            border-color: rgba(239,68,68,0.5);
+            color: #ef4444;
+        }
+
+        /* ══════════ MAIN AREA ═════════════════════════ */
+        .admin-main {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Top bar */
+        .admin-topbar {
+            height: var(--topbar-h);
+            background: rgba(8,12,8,0.9);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            position: sticky;
+            top: 0; z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Hamburger (mobile only) */
+        .sb-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            cursor: pointer;
+            padding: 4px;
+            margin-right: 8px;
+        }
+        .sb-toggle span {
+            display: block;
+            width: 20px; height: 2px;
+            background: var(--green);
+            border-radius: 2px;
+        }
+
+        .topbar-page-title {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            letter-spacing: 3px;
+            color: var(--white);
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .topbar-badge {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--amber);
+            border: 1px solid rgba(245,158,11,0.3);
+            padding: 4px 10px;
+            border-radius: 2px;
+        }
+
+        .topbar-admin-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            letter-spacing: 1.5px;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+
+        .admin-avatar {
+            width: 30px; height: 30px;
+            border-radius: 50%;
+            background: rgba(34,197,94,0.15);
+            border: 1px solid var(--border-strong);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+        }
+
+        /* Page content */
+        .admin-content {
+            flex: 1;
+            padding: 36px 32px;
+        }
+
+        /* ══════════ FOOTER ════════════════════════════ */
+        .admin-footer {
+            border-top: 1px solid var(--border);
+            background: rgba(0,0,0,0.3);
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .admin-footer::before {
+            content: none;
+        }
+
+        .af-copy {
+            font-family: var(--font-mono);
+            font-size: 0.6rem;
+            letter-spacing: 1.5px;
+            color: rgba(240,244,240,0.25);
+        }
+
+        .af-copy span { color: var(--green); }
+
+        .af-ref {
+            font-family: var(--font-mono);
+            font-size: 0.58rem;
+            letter-spacing: 1px;
+            color: rgba(245,158,11,0.4);
+        }
+
+        /* ══════════ MOBILE ════════════════════════════ */
+        @media (max-width: 860px) {
+            .admin-sidebar {
+                transform: translateX(-100%);
+            }
+            .admin-sidebar.open {
+                transform: translateX(0);
+                box-shadow: 4px 0 30px rgba(0,0,0,0.6);
+            }
+            .admin-main { margin-left: 0; }
+            .sb-toggle { display: flex; }
+            .admin-content { padding: 24px 16px; }
+            .admin-topbar { padding: 0 16px; }
+            .topbar-badge { display: none; }
+        }
+
+        /* Sidebar overlay on mobile */
+        .sb-overlay {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 199;
+        }
+        .sb-overlay.active { display: block; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<div class="sb-overlay" id="sbOverlay" onclick="closeSidebar()"></div>
+
+<div class="admin-shell">
+
+    <!-- ══ SIDEBAR ══════════════════════════════════ -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div class="sb-brand">
+            <span class="sb-blip"></span>
+            <div class="sb-brand-text">PEOPLE<span>VISION</span></div>
+        </div>
+
+        <div class="sb-section-label">Main Menu</div>
+
+        <nav class="sb-nav">
+            <a href="{% url 'AdminHome' %}" class="{% block nav_home %}{% endblock %}">
+                <span class="nav-icon">⬛</span> Dashboard
+            </a>
+           
+
+            <div class="sb-divider"></div>
+            <div class="sb-section-label" style="padding-top:8px;">System</div>
+
+            <a href="#" class="{% block nav_sessions %}{% endblock %}">
+                <span class="nav-icon">📋</span> Session Logs
+            </a>
+        </nav>
+
+        <div class="sb-bottom">
+            <a href="{% url 'index' %}" class="sb-logout">
+                <span>⏻</span> Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- ══ MAIN ═════════════════════════════════════ -->
+    <div class="admin-main">
+
+        <!-- Top bar -->
+        <header class="admin-topbar">
+            <div class="topbar-left">
+                <div class="sb-toggle" onclick="toggleSidebar()">
+                    <span></span><span></span><span></span>
+                </div>
+                <div class="topbar-page-title">{% block page_title %}DASHBOARD{% endblock %}</div>
+            </div>
+            <div class="topbar-right">
+                <span class="topbar-badge">⚡ ADMIN MODE</span>
+                <div class="topbar-admin-info">
+                    <div class="admin-avatar">👤</div>
+                    <span>Admin</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Content -->
+        <main class="admin-content">
+            {% block contents %}{% endblock %}
+        </main>
+
+        <!-- Footer -->
+        <footer class="admin-footer">
+            <span class="af-copy">&copy; <span id="af-year"></span> People<span>Vision</span> &nbsp;·&nbsp; Admin Panel &nbsp;·&nbsp; All Rights Reserved.</span>
+            <span class="af-ref">YOLOv8 + DeepSORT · Django · IEEE CVMI 2024</span>
+        </footer>
+
+    </div>
+</div>
+
+<script>
+document.getElementById('af-year').textContent = new Date().getFullYear();
+
+function toggleSidebar() {
+    document.getElementById('adminSidebar').classList.toggle('open');
+    document.getElementById('sbOverlay').classList.toggle('active');
+}
+function closeSidebar() {
+    document.getElementById('adminSidebar').classList.remove('open');
+    document.getElementById('sbOverlay').classList.remove('active');
+}
+
+// Mark active nav link
+(function(){
+    const path = window.location.pathname;
+    document.querySelectorAll('.sb-nav a').forEach(a => {
+        if (a.getAttribute('href') && path.includes(a.getAttribute('href')) && a.getAttribute('href') !== '/') {
+            a.classList.add('active');
+        }
+    });
+})();
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

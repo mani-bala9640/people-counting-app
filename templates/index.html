@@ -1,0 +1,1143 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+/* ══ Shared Helpers ══════════════════════════════════ */
+.section { padding: 96px 40px; position: relative; z-index: 2; }
+.inner   { max-width: 1180px; margin: 0 auto; }
+
+.tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--green);
+    margin-bottom: 18px;
+}
+.tag::before {
+    content: '';
+    display: block;
+    width: 24px; height: 1px;
+    background: var(--green);
+}
+
+h2.sec-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    letter-spacing: 3px;
+    line-height: 1.05;
+    margin-bottom: 18px;
+    color: var(--white);
+}
+
+p.sec-body {
+    font-size: 1.05rem;
+    color: var(--muted);
+    line-height: 1.8;
+    max-width: 560px;
+}
+
+/* ══ HERO ════════════════════════════════════════════ */
+.hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding: 0;
+}
+
+/* SVG crowd scene background */
+.hero-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+}
+
+.hero-bg svg {
+    width: 100%; height: 100%;
+    object-fit: cover;
+}
+
+/* Dark overlay with directional gradient */
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background:
+        linear-gradient(105deg, rgba(8,12,8,0.97) 42%, rgba(8,12,8,0.55) 75%, rgba(8,12,8,0.85) 100%),
+        linear-gradient(to top, rgba(8,12,8,0.9) 0%, transparent 40%);
+}
+
+/* Green thermal tint on right side */
+.hero-overlay::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 75% 50%, rgba(34,197,94,0.07) 0%, transparent 60%);
+}
+
+/* Animated radar sweep */
+.radar-wrap {
+    position: absolute;
+    right: 8%;
+    top: 50%;
+    transform: translateY(-50%);
+    width: min(38vw, 460px);
+    height: min(38vw, 460px);
+    z-index: 2;
+    opacity: 0.18;
+}
+
+.radar-wrap svg { width: 100%; height: 100%; }
+
+.radar-sweep {
+    transform-origin: 50% 50%;
+    animation: sweep 4s linear infinite;
+}
+
+@keyframes sweep {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+}
+
+/* Bounding box animations */
+.bbox {
+    position: absolute;
+    border: 1.5px solid var(--green);
+    opacity: 0;
+    animation: bboxAnim 6s ease-in-out infinite;
+}
+
+.bbox::before, .bbox::after {
+    content: '';
+    position: absolute;
+    width: 8px; height: 8px;
+    border-color: var(--amber);
+    border-style: solid;
+}
+.bbox::before { top: -2px; left: -2px; border-width: 2px 0 0 2px; }
+.bbox::after  { bottom: -2px; right: -2px; border-width: 0 2px 2px 0; }
+
+.bbox:nth-child(1) { width:60px; height:120px; top:28%; left:52%; animation-delay:0s; }
+.bbox:nth-child(2) { width:55px; height:108px; top:30%; left:60%; animation-delay:1.2s; }
+.bbox:nth-child(3) { width:58px; height:115px; top:27%; left:68%; animation-delay:2.4s; }
+.bbox:nth-child(4) { width:52px; height:100px; top:32%; left:56%; animation-delay:3.6s; }
+
+@keyframes bboxAnim {
+    0%,10%   { opacity:0; transform: scale(0.9); }
+    20%,80%  { opacity:1; transform: scale(1); }
+    90%,100% { opacity:0; }
+}
+
+/* Hero content */
+.hero-content {
+    position: relative;
+    z-index: 3;
+    padding: 120px 40px 100px;
+    max-width: 1180px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.hero-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 28px;
+    animation: fadeUp 0.7s 0.1s both;
+}
+
+.hero-eyebrow-text {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 3px;
+    color: var(--green);
+    text-transform: uppercase;
+}
+
+.hero-line {
+    flex: 1;
+    max-width: 80px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--green), transparent);
+}
+
+.hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 9vw, 8rem);
+    letter-spacing: 4px;
+    line-height: 0.95;
+    margin-bottom: 32px;
+    animation: fadeUp 0.7s 0.25s both;
+    max-width: 700px;
+}
+
+.hero h1 .accent { color: var(--green); }
+.hero h1 .amber  { color: var(--amber); }
+
+.hero-desc {
+    font-size: 1.1rem;
+    color: var(--muted);
+    line-height: 1.8;
+    max-width: 480px;
+    margin-bottom: 44px;
+    animation: fadeUp 0.7s 0.4s both;
+}
+
+/* CTA row */
+.hero-cta {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    animation: fadeUp 0.7s 0.55s both;
+}
+
+.btn-solid {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--green);
+    color: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 14px 30px;
+    border-radius: 3px;
+    text-decoration: none;
+    border: 2px solid var(--green);
+    transition: all 0.25s ease;
+}
+
+.btn-solid:hover {
+    background: transparent;
+    color: var(--green);
+    box-shadow: 0 0 24px rgba(34,197,94,0.25);
+    text-decoration: none;
+}
+
+.btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    color: var(--white);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 14px 30px;
+    border-radius: 3px;
+    border: 2px solid rgba(240,244,240,0.2);
+    text-decoration: none;
+    transition: all 0.25s ease;
+}
+
+.btn-ghost:hover {
+    border-color: rgba(240,244,240,0.5);
+    color: var(--white);
+    text-decoration: none;
+}
+
+/* Live pulse */
+.pulse {
+    display: inline-block;
+    width: 8px; height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: blink 1.5s infinite;
+    flex-shrink: 0;
+}
+
+/* Scroll indicator */
+.scroll-hint {
+    position: absolute;
+    bottom: 36px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    animation: fadeUp 1s 1s both;
+}
+
+.scroll-hint span {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+}
+
+.scroll-line {
+    width: 1px;
+    height: 48px;
+    background: linear-gradient(to bottom, var(--green), transparent);
+    animation: scrollPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes scrollPulse {
+    0%,100% { opacity:0.3; transform:scaleY(1); }
+    50%      { opacity:1;   transform:scaleY(1.1); }
+}
+
+@keyframes fadeUp {
+    from { opacity:0; transform:translateY(28px); }
+    to   { opacity:1; transform:translateY(0); }
+}
+
+/* ══ TICKER / STATS STRIP ══════════════════════════════ */
+.ticker-strip {
+    background: var(--green);
+    padding: 13px 0;
+    overflow: hidden;
+    position: relative;
+    z-index: 2;
+}
+
+.ticker-inner {
+    display: flex;
+    gap: 0;
+    animation: ticker 22s linear infinite;
+    white-space: nowrap;
+}
+
+.ticker-inner span {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 2px;
+    color: var(--bg);
+    font-weight: 600;
+    padding: 0 40px;
+    text-transform: uppercase;
+}
+
+.ticker-sep {
+    color: rgba(8,12,8,0.4) !important;
+    padding: 0 !important;
+}
+
+@keyframes ticker {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+}
+
+/* ══ STATS GRID ════════════════════════════════════════ */
+.stats-section {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+}
+
+.stats-grid {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-left: 1px solid var(--border);
+}
+
+.stat-cell {
+    padding: 52px 36px;
+    border-right: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-cell::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0%; height: 2px;
+    background: var(--green);
+    transition: width 1.2s ease;
+}
+
+.stat-cell.visible::before { width: 100%; }
+
+.stat-num {
+    font-family: var(--font-display);
+    font-size: clamp(2.8rem, 4vw, 4.2rem);
+    letter-spacing: 2px;
+    color: var(--green);
+    display: block;
+    line-height: 1;
+    margin-bottom: 10px;
+}
+
+.stat-unit {
+    color: var(--amber);
+    font-size: 60%;
+}
+
+.stat-lbl {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+}
+
+@media (max-width: 800px) {
+    .stats-grid { grid-template-columns: repeat(2,1fr); }
+}
+@media (max-width: 500px) {
+    .stats-grid { grid-template-columns: 1fr; }
+    .stats-section { padding: 0 20px; }
+}
+
+/* ══ FEATURES ══════════════════════════════════════════ */
+.features-section { background: var(--bg); }
+
+.features-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: end;
+    margin-bottom: 64px;
+}
+
+.features-header .sec-body { margin: 0; }
+
+@media (max-width: 700px) {
+    .features-header { grid-template-columns: 1fr; gap: 24px; }
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+}
+
+@media (max-width: 900px) { .features-grid { grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 560px) { .features-grid { grid-template-columns: 1fr; } }
+
+.feat-card {
+    background: var(--bg);
+    padding: 40px 36px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s ease;
+    cursor: default;
+}
+
+.feat-card::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 0%;
+    background: var(--green);
+    transition: height 0.4s ease;
+}
+
+.feat-card:hover { background: var(--bg2); }
+.feat-card:hover::after { height: 100%; }
+
+.feat-num {
+    font-family: var(--font-display);
+    font-size: 3.5rem;
+    color: rgba(34,197,94,0.08);
+    line-height: 1;
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+    transition: color 0.3s;
+}
+
+.feat-card:hover .feat-num { color: rgba(34,197,94,0.15); }
+
+.feat-icon {
+    font-size: 1.6rem;
+    margin-bottom: 16px;
+    display: block;
+}
+
+.feat-title {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    letter-spacing: 2px;
+    color: var(--white);
+    margin-bottom: 12px;
+}
+
+.feat-desc {
+    font-size: 0.95rem;
+    color: var(--muted);
+    line-height: 1.75;
+}
+
+/* ══ MODEL COMPARISON ══════════════════════════════════ */
+.model-section {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+}
+
+.model-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: start;
+}
+
+@media (max-width: 900px) { .model-layout { grid-template-columns: 1fr; gap: 48px; } }
+
+/* Model list */
+.model-list { display: flex; flex-direction: column; gap: 0; }
+
+.model-row {
+    display: grid;
+    grid-template-columns: 110px 1fr auto;
+    align-items: center;
+    gap: 20px;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.2s;
+    padding-left: 0;
+}
+
+.model-row:first-child { border-top: 1px solid var(--border); }
+
+.model-name-tag {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    letter-spacing: 2px;
+    color: var(--white);
+}
+
+.model-row.highlight .model-name-tag { color: var(--green); }
+
+.bar-outer {
+    height: 6px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+}
+
+.bar-inner {
+    height: 100%;
+    border-radius: 3px;
+    background: var(--green);
+    width: 0%;
+    transition: width 1.4s cubic-bezier(0.25,1,0.5,1);
+}
+
+.model-row:nth-child(2) .bar-inner { background: var(--amber); }
+.model-row:nth-child(3) .bar-inner { background: #60a5fa; }
+.model-row.highlight  .bar-inner   { background: var(--green); }
+
+.model-acc {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--green);
+    white-space: nowrap;
+    min-width: 48px;
+    text-align: right;
+}
+
+.model-row:nth-child(2) .model-acc { color: var(--amber); }
+.model-row:nth-child(3) .model-acc { color: #60a5fa; }
+
+/* Best badge */
+.best-badge {
+    display: inline-block;
+    background: var(--green);
+    color: var(--bg);
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    padding: 2px 7px;
+    border-radius: 2px;
+    vertical-align: middle;
+    margin-left: 8px;
+    text-transform: uppercase;
+}
+
+/* Metric cards on right */
+.metric-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.metric-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 28px 24px;
+    position: relative;
+    overflow: hidden;
+}
+
+.metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+}
+
+.metric-card.mc-green::before  { background: var(--green); }
+.metric-card.mc-amber::before  { background: var(--amber); }
+.metric-card.mc-blue::before   { background: #60a5fa; }
+.metric-card.mc-red::before    { background: var(--red); }
+
+.metric-value {
+    font-family: var(--font-display);
+    font-size: 2.6rem;
+    letter-spacing: 2px;
+    line-height: 1;
+    margin-bottom: 8px;
+}
+
+.mc-green  .metric-value { color: var(--green); }
+.mc-amber  .metric-value { color: var(--amber); }
+.mc-blue   .metric-value { color: #60a5fa; }
+.mc-red    .metric-value { color: var(--red); }
+
+.metric-label {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+}
+
+/* ══ PIPELINE ══════════════════════════════════════════ */
+.pipeline-section { background: var(--bg); }
+
+.pipeline-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    margin-top: 64px;
+    border: 1px solid var(--border);
+}
+
+@media (max-width: 800px) { .pipeline-grid { grid-template-columns: repeat(2,1fr); } }
+@media (max-width: 480px) { .pipeline-grid { grid-template-columns: 1fr; } }
+
+.pipe-step {
+    padding: 44px 32px;
+    border-right: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+}
+
+.pipe-step:last-child { border-right: none; }
+
+@media (max-width: 800px) {
+    .pipe-step:nth-child(2) { border-right: none; }
+    .pipe-step:nth-child(3) { border-right: 1px solid var(--border); }
+    .pipe-step { border-bottom: 1px solid var(--border); }
+}
+
+.pipe-step:hover { background: var(--bg2); }
+
+.pipe-num {
+    font-family: var(--font-display);
+    font-size: 5rem;
+    color: rgba(34,197,94,0.07);
+    line-height: 1;
+    margin-bottom: 20px;
+    display: block;
+    letter-spacing: 2px;
+    transition: color 0.3s;
+}
+
+.pipe-step:hover .pipe-num { color: rgba(34,197,94,0.14); }
+
+.pipe-icon { font-size: 1.8rem; margin-bottom: 16px; display: block; }
+
+.pipe-title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    letter-spacing: 2px;
+    color: var(--white);
+    margin-bottom: 10px;
+}
+
+.pipe-desc {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+.pipe-arrow {
+    position: absolute;
+    top: 50%;
+    right: -14px;
+    transform: translateY(-50%);
+    width: 28px; height: 28px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    color: var(--green);
+    z-index: 1;
+}
+
+@media (max-width: 800px) { .pipe-arrow { display: none; } }
+
+/* ══ CTA BAND ══════════════════════════════════════════ */
+.cta-section {
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    padding: 100px 40px;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Big watermark text */
+.cta-section::before {
+    content: 'DETECT';
+    position: absolute;
+    font-family: var(--font-display);
+    font-size: clamp(8rem, 20vw, 18rem);
+    letter-spacing: 8px;
+    color: rgba(34,197,94,0.03);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.cta-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 60px;
+}
+
+@media (max-width: 750px) {
+    .cta-inner { grid-template-columns: 1fr; gap: 36px; }
+}
+
+.cta-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 5vw, 4.5rem);
+    letter-spacing: 3px;
+    line-height: 1.05;
+    margin-bottom: 16px;
+}
+
+.cta-title span { color: var(--green); }
+
+.cta-sub {
+    font-size: 1rem;
+    color: var(--muted);
+    line-height: 1.8;
+    max-width: 500px;
+}
+
+.cta-actions { display: flex; flex-direction: column; gap: 12px; align-items: flex-end; }
+
+@media (max-width: 750px) { .cta-actions { align-items: flex-start; flex-direction: row; flex-wrap: wrap; } }
+
+/* ══ FOOTER ════════════════════════════════════════════ */
+.site-footer {
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    padding: 28px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.footer-brand {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    letter-spacing: 3px;
+    color: var(--muted);
+}
+
+.footer-brand span { color: var(--green); }
+
+.footer-tech {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.tech-pill {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 2px;
+    text-transform: uppercase;
+}
+
+@media (max-width: 600px) {
+    .site-footer { flex-direction: column; align-items: flex-start; padding: 24px 20px; }
+}
+
+/* ══ SECTION RESPONSIVE PADDING ════════════════════════ */
+@media (max-width: 720px) {
+    .section { padding: 72px 20px; }
+    .hero-content { padding: 100px 20px 80px; }
+    .cta-section { padding: 72px 20px; }
+}
+</style>
+{% endblock %}
+
+{% block contents %}
+
+<!-- ══════════════ HERO ══════════════════════════════ -->
+<section class="hero">
+
+    <!-- Generative SVG crowd-city background -->
+    <div class="hero-bg">
+        <img src="/media/hero_bg.png" alt="Futuristic AI Surveillance City" style="width: 100%; height: 100%; object-fit: cover;" />
+    </div>
+
+    <div class="hero-overlay"></div>
+
+    <!-- Radar (desktop) -->
+    <div class="radar-wrap">
+        <svg viewBox="0 0 460 460" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="230" cy="230" r="220" fill="none" stroke="#22c55e" stroke-width="0.5" opacity="0.5"/>
+            <circle cx="230" cy="230" r="165" fill="none" stroke="#22c55e" stroke-width="0.4" opacity="0.4"/>
+            <circle cx="230" cy="230" r="110" fill="none" stroke="#22c55e" stroke-width="0.4" opacity="0.4"/>
+            <circle cx="230" cy="230" r="55"  fill="none" stroke="#22c55e" stroke-width="0.4" opacity="0.4"/>
+            <line x1="230" y1="10"  x2="230" y2="450" stroke="#22c55e" stroke-width="0.4" opacity="0.3"/>
+            <line x1="10"  y1="230" x2="450" y2="230" stroke="#22c55e" stroke-width="0.4" opacity="0.3"/>
+            <line x1="74"  y1="74"  x2="386" y2="386" stroke="#22c55e" stroke-width="0.3" opacity="0.2"/>
+            <line x1="386" y1="74"  x2="74"  y2="386" stroke="#22c55e" stroke-width="0.3" opacity="0.2"/>
+            <!-- Sweep -->
+            <g class="radar-sweep">
+                <path d="M230 230 L230 10 A220 220 0 0 1 397 363 Z"
+                      fill="url(#sweepGrad)" opacity="0.25"/>
+                <defs>
+                    <radialGradient id="sweepGrad" cx="0%" cy="0%" r="100%">
+                        <stop offset="0%" stop-color="#22c55e" stop-opacity="0.6"/>
+                        <stop offset="100%" stop-color="#22c55e" stop-opacity="0"/>
+                    </radialGradient>
+                </defs>
+            </g>
+            <!-- Blips -->
+            <circle cx="310" cy="150" r="4" fill="#22c55e" opacity="0.8"/>
+            <circle cx="310" cy="150" r="8" fill="none" stroke="#22c55e" stroke-width="1" opacity="0.4"/>
+            <circle cx="170" cy="290" r="3" fill="#f59e0b" opacity="0.7"/>
+            <circle cx="290" cy="310" r="3" fill="#22c55e" opacity="0.6"/>
+            <circle cx="150" cy="180" r="2.5" fill="#22c55e" opacity="0.5"/>
+        </svg>
+    </div>
+
+    <!-- Floating bboxes -->
+    <div class="bbox"></div>
+    <div class="bbox"></div>
+    <div class="bbox"></div>
+    <div class="bbox"></div>
+
+    <!-- Content -->
+    <div class="hero-content">
+        <div class="hero-eyebrow">
+            <span class="hero-eyebrow-text">AI Surveillance System · YOLOv8 + DeepSORT</span>
+            <div class="hero-line"></div>
+        </div>
+        <h1 style="white-space: nowrap; font-size: clamp(3rem, 6.5vw, 6.5rem); max-width: none;">
+            PEOPLE <span class="accent">COUNTING</span> <span class="amber">SYSTEM</span>
+        </h1>
+        <p class="hero-desc">
+            Real-time vision-based crowd detection using state-of-the-art deep learning. Live webcam streaming, session recording, image &amp; video analysis — all in one platform.
+        </p>
+        <div class="hero-cta">
+            <a href="{% url 'UserLogin' %}" class="btn-solid">
+                <span class="pulse"></span> Launch System
+            </a>
+            <a href="{% url 'UserRegisterForm' %}" class="btn-ghost">
+                Create Account →
+            </a>
+        </div>
+    </div>
+
+    <div class="scroll-hint">
+        <div class="scroll-line"></div>
+        <span>Scroll</span>
+    </div>
+</section>
+
+<!-- ══════════════ TICKER ══════════════════════════════ -->
+<div class="ticker-strip">
+    <div class="ticker-inner">
+        <span>YOLOv8 Accuracy: 92%</span><span class="ticker-sep">///</span>
+        <span>F1 Score: 0.93</span><span class="ticker-sep">///</span>
+        <span>Precision: 0.90</span><span class="ticker-sep">///</span>
+        <span>Live Webcam Detection</span><span class="ticker-sep">///</span>
+        <span>Session Recording</span><span class="ticker-sep">///</span>
+        <span>DeepSORT Tracking</span><span class="ticker-sep">///</span>
+        <span>Indoor + Outdoor</span><span class="ticker-sep">///</span>
+        <span>YOLOv8 Accuracy: 92%</span><span class="ticker-sep">///</span>
+        <span>F1 Score: 0.93</span><span class="ticker-sep">///</span>
+        <span>Precision: 0.90</span><span class="ticker-sep">///</span>
+        <span>Live Webcam Detection</span><span class="ticker-sep">///</span>
+        <span>Session Recording</span><span class="ticker-sep">///</span>
+        <span>DeepSORT Tracking</span><span class="ticker-sep">///</span>
+        <span>Indoor + Outdoor</span><span class="ticker-sep">///</span>
+    </div>
+</div>
+
+<!-- ══════════════ STATS ═══════════════════════════════ -->
+<div class="stats-section" id="statsSection">
+    <div class="stats-grid">
+        <div class="stat-cell">
+            <span class="stat-num"><span class="count-num" data-to="92">0</span><span class="stat-unit">%</span></span>
+            <span class="stat-lbl">YOLOv8 Accuracy</span>
+        </div>
+        <div class="stat-cell">
+            <span class="stat-num"><span class="count-num" data-to="4">0</span></span>
+            <span class="stat-lbl">YOLO Models Tested</span>
+        </div>
+        <div class="stat-cell">
+            <span class="stat-num"><span class="count-num" data-to="93">0</span><span class="stat-unit">%</span></span>
+            <span class="stat-lbl">F1 Score (YOLOv8)</span>
+        </div>
+        <div class="stat-cell">
+            <span class="stat-num" style="color:var(--amber);">LIVE</span>
+            <span class="stat-lbl">Real-Time Detection</span>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════ FEATURES ════════════════════════════ -->
+<section class="section features-section">
+    <div class="inner">
+        <div class="features-header">
+            <div>
+                <span class="tag">What We Built</span>
+                <h2 class="sec-title">SYSTEM<br>CAPABILITIES</h2>
+            </div>
+            <p class="sec-body">A complete Django-based people counting platform — from live camera feed to permanent session history — built on YOLOv8 and DeepSORT object tracking.</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feat-card">
+                <div class="feat-num">01</div>
+                <span class="feat-icon">📹</span>
+                <div class="feat-title">LIVE WEBCAM</div>
+                <p class="feat-desc">Opens your camera in real time. A virtual boundary line tracks who crosses IN or OUT, powered by DeepSORT multi-object tracking.</p>
+            </div>
+            <div class="feat-card">
+                <span class="feat-icon">🎬</span>
+                <div class="feat-num">02</div>
+                <div class="feat-title">VIDEO ANALYSIS</div>
+                <p class="feat-desc">Upload any video file and run YOLOv8 inference to detect and count people across all frames. GPU-accelerated via Google Colab.</p>
+            </div>
+            <div class="feat-card">
+                <span class="feat-icon">🖼️</span>
+                <div class="feat-num">03</div>
+                <div class="feat-title">IMAGE ANALYSIS</div>
+                <p class="feat-desc">Submit a single photograph and instantly receive bounding boxes with a total people count — accurate in crowds, classrooms and events.</p>
+            </div>
+            <div class="feat-card">
+                <span class="feat-icon">💾</span>
+                <div class="feat-num">04</div>
+                <div class="feat-title">SESSION RECORDING</div>
+                <p class="feat-desc">Every live session is automatically saved as an MP4 to the database with timestamped entry, exit, and current-inside counts.</p>
+            </div>
+            <div class="feat-card">
+                <span class="feat-icon">📋</span>
+                <div class="feat-num">05</div>
+                <div class="feat-title">SESSION HISTORY</div>
+                <p class="feat-desc">Browse all past sessions with start/end times, count summaries, and video playback directly inside the Django dashboard.</p>
+            </div>
+            <div class="feat-card">
+                <span class="feat-icon">🔐</span>
+                <div class="feat-num">06</div>
+                <div class="feat-title">SECURE ACCESS</div>
+                <p class="feat-desc">Admin-controlled account activation. Users access their dashboard only after admin approval — keeping the system protected.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════ MODEL COMPARISON ═══════════════════ -->
+<section class="section model-section" id="modelSection">
+    <div class="inner">
+        <span class="tag">Research Results</span>
+        <h2 class="sec-title">MODEL<br>COMPARISON</h2>
+
+        <div class="model-layout">
+            <!-- Bar list -->
+            <div>
+                <div class="model-list">
+                    <div class="model-row">
+                        <span class="model-name-tag">YOLOv3</span>
+                        <div class="bar-outer"><div class="bar-inner" data-w="90"></div></div>
+                        <span class="model-acc">90%</span>
+                    </div>
+                    <div class="model-row">
+                        <span class="model-name-tag">YOLOv4</span>
+                        <div class="bar-outer"><div class="bar-inner" data-w="80"></div></div>
+                        <span class="model-acc" style="color:var(--amber)">80%</span>
+                    </div>
+                    <div class="model-row">
+                        <span class="model-name-tag">YOLOv5</span>
+                        <div class="bar-outer"><div class="bar-inner" data-w="86"></div></div>
+                        <span class="model-acc" style="color:#60a5fa">86%</span>
+                    </div>
+                    <div class="model-row highlight">
+                        <span class="model-name-tag">YOLOv8 <span class="best-badge">Best</span></span>
+                        <div class="bar-outer"><div class="bar-inner" data-w="92"></div></div>
+                        <span class="model-acc">92%</span>
+                    </div>
+                </div>
+
+                <p style="margin-top:28px; font-size:0.85rem; color:var(--muted); line-height:1.7; font-family:var(--font-mono);">
+                    // Models tested on indoor classroom images and outdoor crowd videos.<br>
+                    // YOLOv4 used for real-time (low GPU), YOLOv8 for best accuracy.
+                </p>
+            </div>
+
+            <!-- Metric cards -->
+            <div class="metric-cards">
+                <div class="metric-card mc-green">
+                    <div class="metric-value">0.92</div>
+                    <div class="metric-label">Accuracy</div>
+                </div>
+                <div class="metric-card mc-amber">
+                    <div class="metric-value">0.90</div>
+                    <div class="metric-label">Precision</div>
+                </div>
+                <div class="metric-card mc-blue">
+                    <div class="metric-value">0.93</div>
+                    <div class="metric-label">F1 Score</div>
+                </div>
+                <div class="metric-card mc-red">
+                    <div class="metric-value">0.89</div>
+                    <div class="metric-label">Sensitivity</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════ PIPELINE ════════════════════════════ -->
+<section class="section pipeline-section">
+    <div class="inner">
+        <span class="tag">System Architecture</span>
+        <h2 class="sec-title">HOW IT<br>WORKS</h2>
+
+        <div class="pipeline-grid">
+            <div class="pipe-step">
+                <span class="pipe-num">01</span>
+                <span class="pipe-icon">📷</span>
+                <div class="pipe-title">DATA INPUT</div>
+                <p class="pipe-desc">Camera, image, or video feed is collected and pre-processed — noise reduction, stabilization, and frame resizing applied.</p>
+                <div class="pipe-arrow">›</div>
+            </div>
+            <div class="pipe-step">
+                <span class="pipe-num">02</span>
+                <span class="pipe-icon">🧠</span>
+                <div class="pipe-title">DETECTION</div>
+                <p class="pipe-desc">YOLOv8 runs inference on each frame, drawing bounding boxes around every detected person with confidence scores.</p>
+                <div class="pipe-arrow">›</div>
+            </div>
+            <div class="pipe-step">
+                <span class="pipe-num">03</span>
+                <span class="pipe-icon">📍</span>
+                <div class="pipe-title">TRACKING</div>
+                <p class="pipe-desc">DeepSORT assigns unique persistent IDs to each person and tracks their centroid movement across frames using Euclidean distance.</p>
+                <div class="pipe-arrow">›</div>
+            </div>
+            <div class="pipe-step">
+                <span class="pipe-num">04</span>
+                <span class="pipe-icon">🔢</span>
+                <div class="pipe-title">COUNTING</div>
+                <p class="pipe-desc">Boundary-line crossing logic determines IN / OUT / INSIDE counts. Session data is saved automatically to the database.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════ CTA ═════════════════════════════════ -->
+<section class="cta-section">
+    <div class="cta-inner">
+        <div>
+            <h2 class="cta-title">READY TO<br><span>DETECT?</span></h2>
+            <p class="cta-sub">Login to access live webcam detection, upload videos or images for analysis, and review your complete session history.</p>
+        </div>
+        <div class="cta-actions">
+            <a href="{% url 'UserLogin' %}" class="btn-solid">
+                <span class="pulse"></span> Login to Dashboard
+            </a>
+            <a href="{% url 'UserRegisterForm' %}" class="btn-ghost">Create Account →</a>
+        </div>
+    </div>
+</section>
+
+<!-- ══════════════ FOOTER ══════════════════════════════ -->
+<footer class="site-footer">
+    <div class="footer-brand">PEOPLE<span>VISION</span> · AI Counting System</div>
+    <div class="footer-tech">
+        <span class="tech-pill">YOLOv8</span>
+        <span class="tech-pill">DeepSORT</span>
+        <span class="tech-pill">Django</span>
+        <span class="tech-pill">OpenCV</span>
+        <span class="tech-pill">Ultralytics</span>
+    </div>
+</footer>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// ── IntersectionObserver for stats + bars ─────────────
+const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+
+        // Stat counters
+        if (entry.target.id === 'statsSection') {
+            entry.target.querySelectorAll('.stat-cell').forEach(c => c.classList.add('visible'));
+            entry.target.querySelectorAll('.count-num').forEach(el => {
+                const target = parseInt(el.dataset.to);
+                if (isNaN(target)) return;
+                let cur = 0;
+                const step = Math.ceil(target / 50);
+                const timer = setInterval(() => {
+                    cur = Math.min(cur + step, target);
+                    el.textContent = cur;
+                    if (cur >= target) clearInterval(timer);
+                }, 22);
+            });
+            io.unobserve(entry.target);
+        }
+
+        // Model bars
+        if (entry.target.id === 'modelSection') {
+            entry.target.querySelectorAll('.bar-inner[data-w]').forEach(bar => {
+                setTimeout(() => { bar.style.width = bar.dataset.w + '%'; }, 200);
+            });
+            io.unobserve(entry.target);
+        }
+    });
+}, { threshold: 0.25 });
+
+const statsEl = document.getElementById('statsSection');
+const modelEl = document.getElementById('modelSection');
+if (statsEl) io.observe(statsEl);
+if (modelEl)  io.observe(modelEl);
+</script>
+{% endblock %}

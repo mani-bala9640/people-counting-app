@@ -1,0 +1,779 @@
+{% extends 'users/userbase.html' %}
+{% load static %}
+
+{% block nav_sessions %}nav-active{% endblock %}
+
+{% block extra_css %}
+<style>
+/* ── Page header ─────────────────────────────────────── */
+.sessions-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 32px;
+    animation: fadeUp 0.5s ease both;
+}
+
+@keyframes fadeUp {
+    from { opacity:0; transform:translateY(16px); }
+    to   { opacity:1; transform:translateY(0); }
+}
+
+.sh-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--amber);
+    margin-bottom: 6px;
+}
+.sh-tag::before {
+    content: '';
+    display: block;
+    width: 16px; height: 1px;
+    background: var(--amber);
+}
+
+.sh-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    letter-spacing: 3px;
+    color: var(--white);
+    line-height: 1;
+}
+.sh-title span { color: var(--amber); }
+
+.sh-count {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 7px 14px;
+    border-radius: 3px;
+}
+
+.sh-count span {
+    color: var(--amber);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* ── Empty state ─────────────────────────────────────── */
+.empty-state {
+    text-align: center;
+    padding: 80px 20px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: rgba(255,255,255,0.01);
+}
+
+.empty-icon { font-size: 3rem; margin-bottom: 20px; display: block; opacity: 0.4; }
+
+.empty-title {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    letter-spacing: 3px;
+    color: var(--muted);
+    margin-bottom: 10px;
+}
+
+.empty-sub {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    color: rgba(240,244,240,0.2);
+    text-transform: uppercase;
+}
+
+/* ── Sessions grid ───────────────────────────────────── */
+.sessions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(520px, 1fr));
+    gap: 24px;
+    animation: fadeUp 0.5s 0.1s ease both;
+}
+
+@media (max-width: 600px) {
+    .sessions-grid { grid-template-columns: 1fr; }
+}
+
+/* ── Session card ────────────────────────────────────── */
+.session-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    transition: border-color 0.25s, box-shadow 0.25s;
+    position: relative;
+}
+
+.session-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--amber);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s ease;
+}
+
+.session-card:hover {
+    border-color: rgba(245,158,11,0.35);
+    box-shadow: 0 8px 28px rgba(0,0,0,0.4);
+}
+
+.session-card:hover::before { transform: scaleX(1); }
+
+/* Card header */
+.sc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(245,158,11,0.02);
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.sc-id {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    letter-spacing: 2px;
+    color: var(--white);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sc-id-num {
+    color: var(--amber);
+}
+
+.sc-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--green);
+    border: 1px solid rgba(34,197,94,0.25);
+    padding: 3px 9px;
+    border-radius: 2px;
+    background: rgba(34,197,94,0.06);
+}
+
+.sc-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--green);
+}
+
+/* ── Video player ────────────────────────────────────── */
+.sc-video-wrap {
+    position: relative;
+    line-height: 0;
+}
+
+/* Corner bracket HUD */
+.sc-video-wrap::before,
+.sc-video-wrap::after {
+    content: '';
+    position: absolute;
+    width: 16px; height: 16px;
+    border-color: rgba(245,158,11,0.5);
+    border-style: solid;
+    z-index: 2;
+    pointer-events: none;
+}
+.sc-video-wrap::before {
+    top: 10px; left: 10px;
+    border-width: 2px 0 0 2px;
+}
+.sc-video-wrap::after {
+    bottom: 10px; right: 10px;
+    border-width: 0 2px 2px 0;
+}
+
+.session-video {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: contain;
+    /* No background tint — show real video colours */
+}
+
+/* Scanlines removed — keep video colours natural */
+.sc-video-wrap .vid-scan { display: none; }
+
+/* ── Meta row ────────────────────────────────────────── */
+.sc-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border-top: 1px solid var(--border);
+}
+
+.meta-cell {
+    padding: 12px 18px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+}
+
+.meta-cell:nth-child(even) { border-right: none; }
+.meta-cell:nth-last-child(-n+2) { border-bottom: none; }
+
+.meta-label {
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: rgba(240,244,240,0.3);
+    margin-bottom: 5px;
+}
+
+.meta-val {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.5px;
+    color: var(--white);
+}
+
+/* ── Count strip ─────────────────────────────────────── */
+.sc-counts {
+    display: flex;
+    border-top: 1px solid var(--border);
+}
+
+.count-cell {
+    flex: 1;
+    padding: 14px 10px;
+    text-align: center;
+    border-right: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+}
+
+.count-cell:last-child { border-right: none; }
+
+.count-cell::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+}
+
+.cc-entered::before { background: var(--green); }
+.cc-exited::before  { background: var(--red); }
+.cc-inside::before  { background: var(--amber); }
+
+.count-cell-label {
+    font-family: var(--font-mono);
+    font-size: 0.52rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: block;
+}
+
+.cc-entered .count-cell-label { color: rgba(34,197,94,0.6); }
+.cc-exited  .count-cell-label { color: rgba(239,68,68,0.6); }
+.cc-inside  .count-cell-label { color: rgba(245,158,11,0.6); }
+
+.count-cell-val {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+    line-height: 1;
+}
+
+.cc-entered .count-cell-val { color: var(--green); }
+.cc-exited  .count-cell-val { color: var(--red); }
+.cc-inside  .count-cell-val { color: var(--amber); }
+
+/* ── Duration pill ───────────────────────────────────── */
+.sc-footer {
+    padding: 10px 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: rgba(0,0,0,0.2);
+}
+
+.sc-footer-label {
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.sc-footer-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.sc-duration {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--amber);
+    border: 1px solid rgba(245,158,11,0.2);
+    padding: 3px 9px;
+    border-radius: 2px;
+}
+
+/* ── Search / Clear buttons (header form) ──────────────── */
+.btn-sessions-search {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #000;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    border: none;
+    padding: 9px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    box-shadow: 0 3px 14px rgba(245,158,11,0.35);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn-sessions-search:hover {
+    background: linear-gradient(135deg, #fbbf24, #f59e0b);
+    box-shadow: 0 5px 22px rgba(245,158,11,0.55);
+    transform: translateY(-1px);
+    text-decoration: none;
+    color: #000;
+}
+
+.btn-sessions-clear {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--border);
+    padding: 9px 16px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.btn-sessions-clear:hover {
+    color: var(--white);
+    border-color: rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.05);
+    transform: translateY(-1px);
+    text-decoration: none;
+}
+
+/* ── Delete button ───────────────────────────────────── */
+.btn-delete {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--red);
+    border: 1px solid rgba(239,68,68,0.3);
+    padding: 5px 12px;
+    border-radius: 5px;
+    background: rgba(239,68,68,0.06);
+    cursor: pointer;
+    transition: all 0.22s ease;
+    text-decoration: none;
+    box-shadow: 0 1px 6px rgba(239,68,68,0.12);
+}
+
+.btn-delete:hover {
+    color: #fff;
+    border-color: var(--red);
+    background: linear-gradient(135deg, #f43f5e, #e11d48);
+    box-shadow: 0 3px 14px rgba(244,63,94,0.4);
+    transform: translateY(-1px);
+}
+
+/* ── Confirm Modal ───────────────────────────────────── */
+.confirm-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 9000;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(6px);
+}
+
+.confirm-overlay.active { display: flex; }
+
+.confirm-box {
+    background: var(--bg2);
+    border: 1px solid rgba(239,68,68,0.35);
+    border-top: 3px solid var(--red);
+    border-radius: 8px;
+    padding: 36px 40px;
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+    position: relative;
+    animation: popIn 0.22s cubic-bezier(0.34,1.56,0.64,1) both;
+    box-shadow: 0 24px 64px rgba(0,0,0,0.5), 0 0 0 1px rgba(239,68,68,0.1);
+}
+
+@keyframes popIn {
+    from { opacity:0; transform:scale(0.88) translateY(12px); }
+    to   { opacity:1; transform:scale(1) translateY(0); }
+}
+
+.confirm-icon {
+    font-size: 2.2rem;
+    margin-bottom: 16px;
+    display: block;
+}
+
+.confirm-title {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    letter-spacing: 3px;
+    color: var(--white);
+    margin-bottom: 10px;
+}
+
+.confirm-sub {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 1px;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 28px;
+}
+
+.confirm-sub span {
+    color: var(--red);
+    display: block;
+    margin-top: 6px;
+}
+
+.confirm-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+}
+
+.btn-confirm-delete {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 11px 26px;
+    border-radius: 6px;
+    border: none;
+    background: linear-gradient(135deg, #f43f5e, #e11d48);
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.22s ease;
+    box-shadow: 0 4px 16px rgba(244,63,94,0.4);
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-confirm-delete:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px rgba(244,63,94,0.6);
+}
+
+.btn-confirm-delete:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.btn-cancel {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 11px 26px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.22s ease;
+}
+
+.btn-cancel:hover {
+    border-color: rgba(240,244,240,0.35);
+    color: var(--white);
+    background: rgba(255,255,255,0.04);
+    transform: translateY(-1px);
+}
+</style>
+{% endblock %}
+
+{% block contents %}
+
+<!-- Header -->
+<div class="sessions-header">
+    <div>
+        <div class="sh-tag">Session Archive</div>
+        <h1 class="sh-title">RECORDED <span>SESSIONS</span></h1>
+    </div>
+    
+    <form method="GET" action="{% url 'sessions_list' %}" class="date-search-form" style="display: flex; gap: 8px; align-items: center; margin-left: auto;">
+        <input type="date" name="date" class="date-input" value="{{ search_date }}" style="padding: 8px 12px; border-radius: 4px; border: 1px solid var(--border); background: rgba(255,255,255,0.05); color: var(--white); font-family: var(--font-mono); color-scheme: dark;">
+        <button type="submit" class="btn-sessions-search">🔍 Search</button>
+        {% if search_date %}
+        <a href="{% url 'sessions_list' %}" class="btn-sessions-clear">✕ Clear</a>
+        {% endif %}
+    </form>
+
+    <div class="sh-count">
+        Total &nbsp;<span>{{ sessions|length }}</span>&nbsp; session{{ sessions|length|pluralize }}
+    </div>
+</div>
+
+{% if sessions %}
+
+<div class="sessions-grid">
+    {% for session in sessions %}
+    <div class="session-card" id="session-card-{{ session.id }}">
+
+        <!-- Card header -->
+        <div class="sc-header">
+            <div class="sc-id">
+                SESSION <span class="sc-id-num">#{{ forloop.counter }}</span>
+            </div>
+            <div class="sc-status">
+                <span class="sc-dot"></span> Saved
+            </div>
+        </div>
+
+        <!-- Inline video player -->
+        <div class="sc-video-wrap">
+            <div class="vid-scan"></div>
+            {% if '.jpg' in session.video.url|lower or '.jpeg' in session.video.url|lower or '.png' in session.video.url|lower or '.webp' in session.video.url|lower or '.bmp' in session.video.url|lower %}
+                <img src="{{ session.video.url }}" class="session-video" alt="Processed Image" />
+            {% else %}
+                <video
+                    class="session-video"
+                    controls
+                    preload="metadata"
+                    controlsList="nodownload"
+                >
+                    <source src="{{ session.video.url }}" type="video/mp4">
+                    Your browser does not support HTML5 video.
+                </video>
+            {% endif %}
+        </div>
+
+        <!-- Count strip: Total Count -->
+        <div class="sc-counts">
+            <div class="count-cell cc-inside">
+                <span class="count-cell-label">👥 Total Count</span>
+                <div class="count-cell-val">{{ session.inside }}</div>
+            </div>
+        </div>
+
+        <!-- Meta: timestamps -->
+        <div class="sc-meta">
+            <div class="meta-cell">
+                <div class="meta-label">Start Time</div>
+                <div class="meta-val">{{ session.start_time|date:"d M Y" }} &nbsp;·&nbsp; {{ session.start_time|time:"H:i:s" }}</div>
+            </div>
+            <div class="meta-cell">
+                <div class="meta-label">End Time</div>
+                <div class="meta-val">{{ session.end_time|date:"d M Y" }} &nbsp;·&nbsp; {{ session.end_time|time:"H:i:s" }}</div>
+            </div>
+        </div>
+
+        <!-- Footer: file path + duration + delete -->
+        <div class="sc-footer">
+            <span class="sc-footer-label">📁 {{ session.video }}</span>
+            <div class="sc-footer-right">
+                <span class="sc-duration" id="dur-{{ forloop.counter }}" data-start="{{ session.start_time|date:'U' }}" data-end="{{ session.end_time|date:'U' }}">
+                    Calculating...
+                </span>
+                <button
+                    class="btn-delete"
+                    onclick="confirmDelete({{ session.id }}, '{{ session.video }}')"
+                    title="Delete this session"
+                >
+                    🗑 Delete
+                </button>
+            </div>
+        </div>
+
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+
+<!-- Empty state -->
+<div class="empty-state">
+    <span class="empty-icon">📭</span>
+    <div class="empty-title">NO SESSIONS YET</div>
+    <p class="empty-sub">// Start a live detection session to record your first video</p>
+</div>
+
+{% endif %}
+
+<!-- ── Confirm Delete Modal ── -->
+<div class="confirm-overlay" id="confirmOverlay">
+    <div class="confirm-box">
+        <span class="confirm-icon">🗑</span>
+        <div class="confirm-title">DELETE SESSION</div>
+        <p class="confirm-sub">
+            This action cannot be undone. The session record and video file will be permanently removed.
+            <span id="confirm-filename"></span>
+        </p>
+        <div class="confirm-actions">
+            <button class="btn-cancel" onclick="closeConfirm()">✕ Cancel</button>
+            <button class="btn-confirm-delete" id="confirmDeleteBtn" onclick="executeDelete()">🗑 Delete</button>
+        </div>
+    </div>
+</div>
+
+{% csrf_token %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// ── Duration calculator ───────────────────────────────
+document.querySelectorAll('[id^="dur-"]').forEach(function(el) {
+    const start = parseInt(el.dataset.start);
+    const end   = parseInt(el.dataset.end);
+    if (!isNaN(start) && !isNaN(end) && end > start) {
+        const secs = end - start;
+        const h = Math.floor(secs / 3600);
+        const m = Math.floor((secs % 3600) / 60);
+        const s = secs % 60;
+        let dur = '';
+        if (h > 0) dur += h + 'h ';
+        if (m > 0) dur += m + 'm ';
+        dur += s + 's';
+        el.textContent = '⏱ ' + dur;
+    } else {
+        el.textContent = '⏱ —';
+    }
+});
+
+// ── Pause other videos on play ────────────────────────
+const allVideos = document.querySelectorAll('.session-video');
+allVideos.forEach(function(video) {
+    video.addEventListener('play', function() {
+        allVideos.forEach(function(other) {
+            if (other !== video && !other.paused) {
+                other.pause();
+            }
+        });
+    });
+});
+
+// ── Delete modal logic ────────────────────────────────
+let pendingDeleteId = null;
+
+function confirmDelete(sessionId, filename) {
+    pendingDeleteId = sessionId;
+    document.getElementById('confirm-filename').textContent = filename;
+    document.getElementById('confirmOverlay').classList.add('active');
+}
+
+function closeConfirm() {
+    pendingDeleteId = null;
+    document.getElementById('confirmOverlay').classList.remove('active');
+    // ✅ Always reset button state so next delete works correctly
+    const btn = document.getElementById('confirmDeleteBtn');
+    btn.textContent = '🗑 Delete';
+    btn.disabled = false;
+}
+
+function executeDelete() {
+    if (!pendingDeleteId) return;
+
+    const btn = document.getElementById('confirmDeleteBtn');
+    btn.textContent = 'Deleting...';
+    btn.disabled = true;
+
+    fetch('/delete_session/' + pendingDeleteId + '/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            // Remove the card from DOM smoothly
+            const card = document.getElementById('session-card-' + pendingDeleteId);
+            if (card) {
+                card.style.transition = 'opacity 0.3s ease, transform 0.3s ease';
+                card.style.opacity = '0';
+                card.style.transform = 'scale(0.96)';
+                setTimeout(() => card.remove(), 300);
+            }
+            closeConfirm();
+        } else {
+            alert('Delete failed: ' + (data.error || 'Unknown error'));
+            btn.textContent = '🗑 Delete';
+            btn.disabled = false;
+        }
+    })
+    .catch(() => {
+        alert('Network error. Please try again.');
+        btn.textContent = '🗑 Delete';
+        btn.disabled = false;
+    });
+}
+
+// Close modal on overlay click
+document.getElementById('confirmOverlay').addEventListener('click', function(e) {
+    if (e.target === this) closeConfirm();
+});
+
+// CSRF cookie helper
+function getCookie(name) {
+    let val = null;
+    document.cookie.split(';').forEach(function(c) {
+        const trimmed = c.trim();
+        if (trimmed.startsWith(name + '=')) {
+            val = decodeURIComponent(trimmed.slice(name.length + 1));
+        }
+    });
+    return val;
+}
+</script>
+{% endblock %}

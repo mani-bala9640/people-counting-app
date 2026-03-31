@@ -1,0 +1,118 @@
+{% extends 'users/userbase.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+.upload-container {
+    max-width: 600px;
+    margin: 40px auto;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 30px;
+    text-align: center;
+    animation: fadeUp 0.5s ease both;
+}
+
+@keyframes fadeUp {
+    from { opacity:0; transform:translateY(16px); }
+    to   { opacity:1; transform:translateY(0); }
+}
+
+.upload-header {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    letter-spacing: 2px;
+    color: var(--white);
+    margin-bottom: 20px;
+}
+.upload-header span { color: var(--green); }
+
+.upload-desc {
+    font-size: 0.9rem;
+    color: var(--muted);
+    margin-bottom: 30px;
+}
+
+.file-input-wrapper {
+    margin-bottom: 20px;
+}
+
+input[type=file] {
+    display: block;
+    width: 100%;
+    padding: 14px;
+    color: var(--white);
+    border: 2px dashed rgba(6,182,212,0.4);
+    border-radius: 8px;
+    background: rgba(6,182,212,0.04);
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    transition: all 0.22s ease;
+}
+
+input[type=file]:hover {
+    border-color: rgba(6,182,212,0.7);
+    background: rgba(6,182,212,0.08);
+}
+
+input[type=file]:focus {
+    outline: none;
+    border-color: #06b6d4;
+    box-shadow: 0 0 0 3px rgba(6,182,212,0.15);
+}
+
+.upload-btn {
+    background: linear-gradient(135deg, #06b6d4 0%, #0284c7 50%, #7c3aed 100%);
+    color: #fff;
+    border: none;
+    padding: 14px 32px;
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    box-shadow: 0 4px 20px rgba(6,182,212,0.35);
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+}
+
+.upload-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+    opacity: 0;
+    transition: opacity 0.25s;
+}
+
+.upload-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(6,182,212,0.55), 0 0 0 1px rgba(6,182,212,0.3);
+}
+
+.upload-btn:hover::before { opacity: 1; }
+
+.upload-btn:active { transform: translateY(0); }
+</style>
+{% endblock %}
+
+{% block contents %}
+<div class="upload-container">
+    <h2 class="upload-header">UPLOAD <span>MEDIA</span></h2>
+    <p class="upload-desc">Select a video file to be processed by YOLOv8 for people counting. Processing may take some time depending on video length.</p>
+    
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="file-input-wrapper">
+            <input type="file" name="video_file" accept="video/*,image/*" required>
+        </div>
+        <button type="submit" class="upload-btn">Process Media</button>
+    </form>
+</div>
+{% endblock %}

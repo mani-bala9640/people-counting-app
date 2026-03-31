@@ -1,0 +1,136 @@
+{% extends 'users/userbase.html' %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+.stream-container {
+    max-width: 800px;
+    margin: 40px auto;
+    background: rgba(0,0,0,0.5);
+    border: 1px solid rgba(34,197,94,0.25);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+    animation: fadeUp 0.5s ease both;
+}
+
+@keyframes fadeUp {
+    from { opacity:0; transform:translateY(16px); }
+    to   { opacity:1; transform:translateY(0); }
+}
+
+.stream-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    border-bottom: 1px solid rgba(34,197,94,0.15);
+    background: rgba(34,197,94,0.03);
+}
+
+.stream-topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.stream-live-indicator {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 2px;
+    color: var(--green);
+    text-transform: uppercase;
+}
+
+.stream-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: recPulse 1.2s ease infinite;
+}
+
+@keyframes recPulse {
+    0%,100% { opacity:1; transform:scale(1); box-shadow: 0 0 0 0 rgba(34,197,94,0.5); }
+    50%      { opacity:0.6; transform:scale(0.85); box-shadow: 0 0 0 6px rgba(34,197,94,0); }
+}
+
+.stream-body {
+    position: relative;
+    line-height: 0;
+}
+
+.stream-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: contain;
+}
+
+.stream-bottombar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    border-top: 1px solid rgba(34,197,94,0.12);
+    background: rgba(0,0,0,0.4);
+}
+
+.stream-info-text {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    text-transform: uppercase;
+}
+
+.btn-sessions {
+    background: rgba(255,255,255,0.05);
+    color: var(--white);
+    border: 1px solid var(--border);
+    padding: 8px 16px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    text-decoration: none;
+    border-radius: 3px;
+    transition: all 0.2s;
+}
+
+.btn-sessions:hover {
+    background: rgba(255,255,255,0.1);
+    color: var(--green);
+}
+</style>
+{% endblock %}
+
+{% block contents %}
+<div class="stream-container">
+    <div class="stream-topbar">
+        <div class="stream-topbar-left">
+            <span>🎬</span>
+            Processing Video: {{ filename }}
+        </div>
+        <div class="stream-live-indicator">
+            <span class="stream-dot"></span> Processing
+        </div>
+    </div>
+
+    <div class="stream-body">
+        <img src="{% url 'process_media' filename %}" alt="Processing Feed" class="stream-img">
+    </div>
+
+    <div class="stream-bottombar">
+        <span class="stream-info-text">// YOLOv8 processing locally. Please wait until finished.</span>
+        <a href="{% url 'sessions_list' %}" class="btn-sessions">Go to Sessions →</a>
+    </div>
+</div>
+{% endblock %}
