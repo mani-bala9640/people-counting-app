@@ -1,15 +1,107 @@
 {% extends 'admins/adminbase.html'%}
-{%block contents%}
 
-<section id="intro">
+{% block extra_css %}
+<style>
+  .admin-table-container {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 24px;
+    margin: 20px auto;
+    max-width: 100%;
+    overflow-x: auto;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+  }
 
-  <div class="intro-text">
+  .admin-page-title {
+    font-family: var(--font-display);
+    font-size: 2.2rem;
+    letter-spacing: 2px;
+    color: var(--white);
+    text-align: center;
+    margin-bottom: 24px;
+  }
+  .admin-page-title span { color: var(--green); }
 
-    <p>
-    <h2 align="center" style="font-weight:bold;">View RegisterUser Details</h2>
-    </p>
-    <table class="table table-bordered bg-light text-dark">
-      <thead style="color:brown;">
+  .styled-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    font-family: var(--font-body);
+    min-width: 800px;
+  }
+
+  .styled-table thead tr {
+    background-color: var(--bg3);
+    color: var(--muted);
+    text-align: left;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .styled-table th {
+    padding: 12px 15px;
+    font-family: var(--font-mono);
+    text-transform: uppercase;
+    font-size: 0.70rem;
+    letter-spacing: 1px;
+  }
+
+  .styled-table td {
+    padding: 12px 15px;
+    color: var(--white);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .styled-table tbody tr:hover {
+    background-color: var(--bg);
+  }
+
+  .status-badge {
+    padding: 4px 8px;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+  .status-badge.activated {
+    background: rgba(34,197,94,0.1);
+    color: var(--green);
+    border: 1px solid rgba(34,197,94,0.3);
+  }
+  .status-badge.waiting {
+    background: rgba(245,158,11,0.1);
+    color: var(--amber);
+    border: 1px solid rgba(245,158,11,0.3);
+  }
+
+  .btn-activate {
+    display: inline-block;
+    padding: 6px 12px;
+    background: var(--green);
+    color: white;
+    text-decoration: none;
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    transition: all 0.2s ease;
+    font-weight: 600;
+  }
+  .btn-activate:hover {
+    background: var(--green-dim);
+    color: white;
+    box-shadow: 0 0 10px rgba(34,197,94,0.4);
+  }
+</style>
+{% endblock %}
+
+{% block contents %}
+<div class="admin-table-container">
+    <h2 class="admin-page-title">VIEW <span>REGISTERED USERS</span></h2>
+    
+    <table class="styled-table">
+      <thead>
         <tr>
           <th>S.No</th>
           <th>Name</th>
@@ -18,30 +110,35 @@
           <th>Email</th>
           <th>Locality</th>
           <th>Status</th>
-          <th>Activate</th>
+          <th>Action</th>
         </tr>
       </thead>
       <tbody>
         {% for i in data %}
-        <tr style="color: Black">
+        <tr>
           <td>{{forloop.counter}}</td>
-          <td>{{i.name}}</td>
+          <td><b>{{i.name}}</b></td>
           <td>{{i.loginid}}</td>
           <td>{{i.mobile}}</td>
           <td>{{i.email}}</td>
           <td>{{i.locality}}</td>
-          <td>{{i.status}}</td>
-
-          {% if i.status == 'waiting' %}
-          <td><a class="btn-link" href="/ActivaUsers/?uid={{ i.id }}" style="color:DARKBLUE">Activate</a></td>
-          {% else %}
-          <td> Activated</td>
-          {% endif %}
+          <td>
+             {% if i.status == 'waiting' %}
+               <span class="status-badge waiting">{{i.status}}</span>
+             {% else %}
+               <span class="status-badge activated">{{i.status}}</span>
+             {% endif %}
+          </td>
+          <td>
+            {% if i.status == 'waiting' %}
+              <a class="btn-activate" href="/ActivaUsers/?uid={{ i.id }}">Activate</a>
+            {% else %}
+              <span style="color: var(--muted); font-size: 0.8rem;">✔ Activated</span>
+            {% endif %}
+          </td>
         </tr>
         {% endfor %}
-
       </tbody>
     </table>
-  </div>
-</section>
-{%endblock%}
+</div>
+{% endblock %}

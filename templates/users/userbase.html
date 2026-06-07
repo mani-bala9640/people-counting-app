@@ -9,17 +9,17 @@
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;500;600&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg:            #0f172a;
-            --bg2:           #1e293b;
-            --green:         #06b6d4;
-            --green-dim:     #0891b2;
+            --bg:            #f8fafc;
+            --bg2:           #ffffff;
+            --green:         #0891b2;
+            --green-dim:     #0e7490;
             --green-glow:    rgba(6,182,212,0.15);
-            --amber:         #a855f7;
-            --red:           #f43f5e;
-            --white:         #f8fafc;
-            --muted:         rgba(248,250,252,0.5);
-            --border:        rgba(255,255,255,0.08);
-            --border-strong: rgba(255,255,255,0.15);
+            --amber:         #9333ea;
+            --red:           #e11d48;
+            --white:         #0f172a;
+            --muted:         #475569;
+            --border:        #cbd5e1;
+            --border-strong: #94a3b8;
             --navbar-h:      70px;
             --font-display:  'Bebas Neue', sans-serif;
             --font-mono:     'IBM Plex Mono', monospace;
@@ -31,23 +31,19 @@
 
         body {
             font-family: var(--font-body);
-            background: var(--bg);
+            background-color: var(--bg);
             background-image: 
-                radial-gradient(circle at 15% 50%, rgba(6,182,212,0.05), transparent 25%),
-                radial-gradient(circle at 85% 30%, rgba(168,85,247,0.05), transparent 25%);
+                radial-gradient(at 0% 0%, rgba(22, 163, 74, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(3, 105, 161, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(22, 163, 74, 0.1) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(3, 105, 161, 0.1) 0px, transparent 50%),
+                url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 20.5V18H17.5v-3H20v-2.5h3V15h2.5v3H23v2.5h-3zM30 30.5V28h-2.5v-3H30v-2.5h3V25h2.5v3H33v2.5h-3zM10 10.5V8H7.5V5H10V2.5h3V5h2.5v3H13v2.5h-3z' fill='%2316a34a' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E");
+            background-attachment: fixed;
             color: var(--white);
             min-height: 100vh;
             overflow-x: hidden;
             display: flex;
             flex-direction: column;
-        }
-
-        body::before {
-            content: '';
-            position: fixed; inset: 0;
-            pointer-events: none; z-index: 9999; opacity: 0.025;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-            background-size: 200px 200px;
         }
 
         @keyframes blip {
@@ -60,7 +56,7 @@
             position: sticky;
             top: 0; z-index: 500;
             height: var(--navbar-h);
-            background: rgba(15,23,42,0.65);
+            background: var(--bg2);
             backdrop-filter: blur(24px);
             -webkit-backdrop-filter: blur(24px);
             border-bottom: 1px solid var(--border);
@@ -126,11 +122,13 @@
             font-size: 0.6rem;
             letter-spacing: 1.5px;
             text-transform: uppercase;
-            color: var(--muted);
-            border: 1px solid var(--border);
+            color: var(--white);
+            border: 1px solid var(--border-strong);
+            background: var(--bg3);
             padding: 5px 12px 5px 6px;
-            border-radius: 3px;
+            border-radius: 4px;
             margin-right: 10px;
+            font-weight: 600;
         }
 
         .unav-avatar {
@@ -158,15 +156,17 @@
             font-size: 0.68rem;
             letter-spacing: 1.5px;
             text-transform: uppercase;
-            color: var(--muted);
+            color: var(--white);
             text-decoration: none;
             padding: 8px 15px;
-            border: 1px solid transparent;
-            border-radius: 3px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
             transition: all 0.22s ease;
             display: flex;
             align-items: center;
             gap: 7px;
+            font-weight: 500;
+            background: var(--bg3);
         }
 
         .unav-links a:hover {
@@ -177,9 +177,9 @@
         }
 
         .unav-links a.nav-active {
-            color: var(--green);
-            border-color: var(--border);
-            background: rgba(34,197,94,0.07);
+            color: white;
+            border-color: var(--green);
+            background: var(--green);
         }
 
         /* Red blip on Live link */
@@ -193,11 +193,16 @@
         }
 
         /* Logout */
-        .unav-links a.nav-logout { color: rgba(239,68,68,0.55); }
+        .unav-links a.nav-logout { 
+            color: white; 
+            background: var(--red);
+            border-color: var(--red);
+        }
         .unav-links a.nav-logout:hover {
-            color: var(--red);
-            border-color: rgba(239,68,68,0.35);
-            background: rgba(239,68,68,0.06);
+            color: white;
+            background: #be123c;
+            border-color: #be123c;
+            box-shadow: 0 4px 12px rgba(225, 29, 72, 0.3);
         }
 
         /* Hamburger */
@@ -249,7 +254,7 @@
         /* ══ FOOTER ════════════════════════════════════ */
         .user-footer {
             border-top: 1px solid var(--border);
-            background: rgba(0,0,0,0.45);
+            background: var(--bg3);
             position: relative;
             z-index: 2;
             flex-shrink: 0;

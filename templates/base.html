@@ -9,19 +9,19 @@
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;500;600&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg:       #080c08;
-            --bg2:      #0d120d;
-            --bg3:      #111811;
-            --green:    #22c55e;
-            --green-dim:#16a34a;
-            --green-glow: rgba(34,197,94,0.18);
-            --amber:    #f59e0b;
-            --amber-dim:#d97706;
-            --red:      #ef4444;
-            --white:    #f0f4f0;
-            --muted:    rgba(240,244,240,0.42);
-            --border:   rgba(34,197,94,0.18);
-            --border-strong: rgba(34,197,94,0.45);
+            --bg:       #f8fafc;
+            --bg2:      #ffffff;
+            --bg3:      #f1f5f9;
+            --green:    #16a34a;
+            --green-dim:#15803d;
+            --green-glow: rgba(22,163,74,0.18);
+            --amber:    #d97706;
+            --amber-dim:#b45309;
+            --red:      #dc2626;
+            --white:    #0f172a;
+            --muted:    #475569;
+            --border:   #cbd5e1;
+            --border-strong: #94a3b8;
             --font-display: 'Bebas Neue', sans-serif;
             --font-mono:    'IBM Plex Mono', monospace;
             --font-body:    'Manrope', sans-serif;
@@ -33,39 +33,24 @@
 
         body {
             font-family: var(--font-body);
-            background: var(--bg);
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(22, 163, 74, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(3, 105, 161, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(22, 163, 74, 0.1) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(3, 105, 161, 0.1) 0px, transparent 50%),
+                url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 20.5V18H17.5v-3H20v-2.5h3V15h2.5v3H23v2.5h-3zM30 30.5V28h-2.5v-3H30v-2.5h3V25h2.5v3H33v2.5h-3zM10 10.5V8H7.5V5H10V2.5h3V5h2.5v3H13v2.5h-3z' fill='%2316a34a' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E");
+            background-attachment: fixed;
             color: var(--white);
             overflow-x: hidden;
             min-height: 100vh;
-            /* Scanline texture overlay */
-            background-image:
-                repeating-linear-gradient(
-                    0deg,
-                    transparent,
-                    transparent 2px,
-                    rgba(0,0,0,0.08) 2px,
-                    rgba(0,0,0,0.08) 4px
-                );
         }
 
-        /* ── Noise grain overlay ── */
-        body::before {
-            content: '';
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 9999;
-            opacity: 0.03;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-            background-size: 200px 200px;
-        }
-
-        /* ══════════════ NAVBAR ══════════════════ */
         .navbar {
             position: sticky;
             top: 0;
             z-index: 1000;
-            background: rgba(8,12,8,0.92);
+            background: var(--bg2);
             backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--border);
             padding: 0 40px;
@@ -133,32 +118,23 @@
             font-size: 0.72rem;
             letter-spacing: 1.5px;
             text-transform: uppercase;
-            color: var(--muted);
+            color: var(--white);
             text-decoration: none;
             padding: 7px 16px;
-            border: 1px solid transparent;
+            border: 1px solid var(--border);
             border-radius: 4px;
             transition: all 0.25s ease;
             position: relative;
+            font-weight: 500;
+            background: var(--bg3);
         }
 
-        .nav-links a:hover {
-            color: var(--green);
-            border-color: var(--border-strong);
-            background: var(--green-glow);
-        }
-
-        .nav-links a.nav-cta {
-            background: var(--green);
-            color: var(--bg);
+        .nav-links a:hover,
+        .nav-links a.nav-active {
+            color: white;
             border-color: var(--green);
+            background: var(--green);
             font-weight: 600;
-        }
-
-        .nav-links a.nav-cta:hover {
-            background: var(--green-dim);
-            border-color: var(--green-dim);
-            color: var(--bg);
         }
 
         /* Hamburger */
@@ -185,7 +161,7 @@
                 display: none;
                 position: absolute;
                 top: 64px; left: 0; right: 0;
-                background: rgba(8,12,8,0.98);
+                background: rgba(15,23,42,0.98);
                 border-bottom: 1px solid var(--border);
                 flex-direction: column;
                 padding: 16px 20px;
@@ -214,7 +190,7 @@
     <div class="nav-links" id="navLinks">
         <a href="{% url 'UserLogin' %}">Login</a>
         <a href="{% url 'AdminLogin' %}">Admin</a>
-        <a href="{% url 'UserRegisterForm' %}" class="nav-cta">Register</a>
+        <a href="{% url 'UserRegisterForm' %}">Register</a>
     </div>
 
     <div class="nav-toggle" id="navToggle" onclick="toggleNav()">
@@ -283,13 +259,12 @@
 </footer>
 
 <style>
-/* ══ Global Footer ══════════════════════════════════ */
 .global-footer {
-    background: rgba(0,0,0,0.55);
-    border-top: 1px solid rgba(34,197,94,0.18);
-    position: relative;
-    z-index: 2;
-}
+            background: var(--bg3);
+            border-top: 1px solid var(--border);
+            position: relative;
+            z-index: 2;
+        }
 
 /* Top fade line accent */
 .global-footer::before {
@@ -472,6 +447,17 @@ document.getElementById('gf-year').textContent = new Date().getFullYear();
 function toggleNav(){
     document.getElementById('navLinks').classList.toggle('open');
 }
+
+// Auto-highlight active nav link
+(function(){
+    const path = window.location.pathname;
+    document.querySelectorAll('.nav-links a').forEach(a => {
+        const href = a.getAttribute('href');
+        if (href && href !== '/' && path.includes(href)) {
+            a.classList.add('nav-active');
+        }
+    });
+})();
 </script>
 {% block extra_js %}{% endblock %}
 </body>

@@ -9,18 +9,18 @@
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=IBM+Plex+Mono:wght@300;400;500;600&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg:            #080c08;
-            --bg2:           #0d120d;
-            --bg3:           #111811;
-            --green:         #22c55e;
-            --green-dim:     #16a34a;
-            --green-glow:    rgba(34,197,94,0.15);
-            --amber:         #f59e0b;
-            --red:           #ef4444;
-            --white:         #f0f4f0;
-            --muted:         rgba(240,244,240,0.4);
-            --border:        rgba(34,197,94,0.15);
-            --border-strong: rgba(34,197,94,0.4);
+            --bg:            #f8fafc;
+            --bg2:           #ffffff;
+            --bg3:           #f1f5f9;
+            --green:         #16a34a;
+            --green-dim:     #15803d;
+            --green-glow:    rgba(22,163,74,0.15);
+            --amber:         #d97706;
+            --red:           #dc2626;
+            --white:         #0f172a;
+            --muted:         #475569;
+            --border:        #cbd5e1;
+            --border-strong: #94a3b8;
             --sidebar-w:     240px;
             --topbar-h:      60px;
             --font-display:  'Bebas Neue', sans-serif;
@@ -33,23 +33,17 @@
 
         body {
             font-family: var(--font-body);
-            background: var(--bg);
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(22, 163, 74, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(3, 105, 161, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(22, 163, 74, 0.1) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(3, 105, 161, 0.1) 0px, transparent 50%),
+                url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M20 20.5V18H17.5v-3H20v-2.5h3V15h2.5v3H23v2.5h-3zM30 30.5V28h-2.5v-3H30v-2.5h3V25h2.5v3H33v2.5h-3zM10 10.5V8H7.5V5H10V2.5h3V5h2.5v3H13v2.5h-3z' fill='%2316a34a' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E");
+            background-attachment: fixed;
             color: var(--white);
             min-height: 100vh;
             overflow-x: hidden;
-            background-image: repeating-linear-gradient(
-                0deg, transparent, transparent 2px,
-                rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px
-            );
-        }
-
-        /* Noise grain */
-        body::before {
-            content: '';
-            position: fixed; inset: 0;
-            pointer-events: none; z-index: 9999; opacity: 0.025;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-            background-size: 200px 200px;
         }
 
         /* ══════════ LAYOUT SHELL ══════════════════════ */
@@ -62,7 +56,7 @@
         .admin-sidebar {
             width: var(--sidebar-w);
             min-height: 100vh;
-            background: rgba(0,0,0,0.5);
+            background: var(--bg2);
             border-right: 1px solid var(--border);
             display: flex;
             flex-direction: column;
@@ -172,18 +166,22 @@
             font-size: 0.7rem;
             letter-spacing: 1.5px;
             text-transform: uppercase;
-            color: rgba(239,68,68,0.65);
+            color: #ffffff;
+            background: var(--red);
             text-decoration: none;
-            border: 1px solid rgba(239,68,68,0.2);
-            border-radius: 3px;
+            border: 1px solid var(--red);
+            border-radius: 4px;
             transition: all 0.25s;
             width: 100%;
+            justify-content: center;
+            font-weight: bold;
         }
 
         .sb-logout:hover {
-            background: rgba(239,68,68,0.07);
-            border-color: rgba(239,68,68,0.5);
-            color: #ef4444;
+            background: #b91c1c;
+            border-color: #b91c1c;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
         }
 
         /* ══════════ MAIN AREA ═════════════════════════ */
@@ -198,7 +196,7 @@
         /* Top bar */
         .admin-topbar {
             height: var(--topbar-h);
-            background: rgba(8,12,8,0.9);
+            background: var(--bg2);
             border-bottom: 1px solid var(--border);
             display: flex;
             align-items: center;
@@ -364,11 +362,7 @@
            
 
             <div class="sb-divider"></div>
-            <div class="sb-section-label" style="padding-top:8px;">System</div>
-
-            <a href="#" class="{% block nav_sessions %}{% endblock %}">
-                <span class="nav-icon">📋</span> Session Logs
-            </a>
+            <!-- Removed Session Logs as it was not clickable -->
         </nav>
 
         <div class="sb-bottom">

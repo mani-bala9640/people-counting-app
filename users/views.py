@@ -168,10 +168,15 @@ def live_stream_generator():
     os.makedirs(save_dir, exist_ok=True)
     full_path = os.path.join(save_dir, session_filename)
 
-    fourcc = cv2.VideoWriter_fourcc(*'avc1')
-    out = cv2.VideoWriter(full_path, fourcc, 20.0, (width, height))
-    if not out.isOpened():
-        fourcc = cv2.VideoWriter_fourcc(*'mp4v')
+    # Using 'avc1' (H.264) for maximum browser compatibility.
+    # Fallback to 'XVID' or 'mp4v' if encoder is missing.
+    try:
+        fourcc = cv2.VideoWriter_fourcc(*'avc1')
+        out = cv2.VideoWriter(full_path, fourcc, 20.0, (width, height))
+        if not out.isOpened():
+            raise Exception("avc1 failed")
+    except:
+        fourcc = cv2.VideoWriter_fourcc(*'mp4v') # Universal fallback
         out = cv2.VideoWriter(full_path, fourcc, 20.0, (width, height))
 
     unique_ids = set()
@@ -239,9 +244,12 @@ def live_stream_generator():
                 start_time = current_time
                 session_filename = f"session_{start_time.strftime('%Y%m%d_%H%M%S')}.mp4"
                 full_path = os.path.join(save_dir, session_filename)
-                fourcc = cv2.VideoWriter_fourcc(*'avc1')
-                out = cv2.VideoWriter(full_path, fourcc, 20.0, (width, height))
-                if not out.isOpened():
+                try:
+                    fourcc = cv2.VideoWriter_fourcc(*'avc1')
+                    out = cv2.VideoWriter(full_path, fourcc, 20.0, (width, height))
+                    if not out.isOpened():
+                        raise Exception("avc1 failed")
+                except:
                     fourcc = cv2.VideoWriter_fourcc(*'mp4v')
                     out = cv2.VideoWriter(full_path, fourcc, 20.0, (width, height))
                 unique_ids = set()
@@ -417,10 +425,12 @@ def process_video_generator(filename):
     os.makedirs(save_dir, exist_ok=True)
     full_path = os.path.join(save_dir, session_filename)
 
-    fourcc = cv2.VideoWriter_fourcc(*'avc1')
-    out = cv2.VideoWriter(full_path, fourcc, fps, (width, height))
-
-    if not out.isOpened():
+    try:
+        fourcc = cv2.VideoWriter_fourcc(*'avc1')
+        out = cv2.VideoWriter(full_path, fourcc, fps, (width, height))
+        if not out.isOpened():
+            raise Exception("avc1 failed")
+    except:
         fourcc = cv2.VideoWriter_fourcc(*'mp4v')
         out = cv2.VideoWriter(full_path, fourcc, fps, (width, height))
 
