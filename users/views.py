@@ -142,7 +142,6 @@ from deep_sort_realtime.deepsort_tracker import DeepSort
 from .models import Session
 import datetime
 
-model = YOLO("yolov8n.pt")
 line_y = 250
 track_history = {}
 total_in, total_out = 0, 0
